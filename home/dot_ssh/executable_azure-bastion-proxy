@@ -56,12 +56,12 @@ port_number=$((10#$port))
 command -v nc >/dev/null 2>&1 || die "nc was not found in PATH"
 command -v python3 >/dev/null 2>&1 || die "python3 was not found in PATH"
 
-# Prefer an active Azure CLI. Fall back to mise so this also works when SSH is
-# launched by VS Code outside a project directory.
+# Prefer an active Azure CLI. Fall back to mise from $HOME so this works when
+# SSH is launched by VS Code or inside a repo with a locked project mise.toml.
 if command -v az >/dev/null 2>&1; then
     azure=(az)
 elif command -v mise >/dev/null 2>&1; then
-    azure=(mise x azure-cli -- az)
+    azure=(mise -C "$HOME" x azure-cli -- az)
 else
     die "Azure CLI was not found; install az or mise"
 fi
