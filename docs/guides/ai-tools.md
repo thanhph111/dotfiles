@@ -1,19 +1,19 @@
 # AI tools
 
-This repo manages the hand-written config for Codex (the CLI and the ChatGPT desktop app) and Claude Code on every machine. State, caches, logins, and the allow lists the apps grow on their own stay on each machine.
+This repo manages the hand-written config for Codex (the CLI and the ChatGPT desktop app), Claude Code, and Antigravity / Gemini CLI on every machine. State, caches, logins, and the allow lists the apps grow on their own stay on each machine.
 
 ## What is managed
 
-| Target                                      | Source                                                         | How                                                                                     |
-| ------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` | `home/.chezmoitemplates/agent-constitution.md`                 | One shared working agreement, rendered once per agent with a short agent-specific tail. |
-| `~/.codex/config.toml`                      | `agents.codex.config` in `home/.chezmoidata/agents.yaml`       | Managed keys merged into the existing file.                                             |
-| `~/.claude/settings.json`                   | `agents.claude.settings` in the same file                      | Managed keys merged into the existing file.                                             |
-| `~/.agents/skills/*`                        | `home/dot_agents/skills`                                       | Plain files. Codex reads this directory as its user skills.                             |
-| `~/.claude/skills/*`                        | The same files, included from `home/dot_claude/skills`         | Claude Code does not read `~/.agents`, so each shared skill is rendered a second time.  |
-| Claude Code plugins                         | `enabledPlugins` and `extraKnownMarketplaces` in `agents.yaml` | Declared only. Claude Code does not install from settings; see below.                   |
+| Target                                                             | Source                                                         | How                                                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md` | `home/.chezmoitemplates/agent-constitution.md`                 | One shared working agreement, rendered once per agent with a short agent-specific tail. |
+| `~/.codex/config.toml`                                             | `agents.codex.config` in `home/.chezmoidata/agents.yaml`       | Managed keys merged into the existing file.                                             |
+| `~/.claude/settings.json`                                          | `agents.claude.settings` in the same file                      | Managed keys merged into the existing file.                                             |
+| `~/.agents/skills/*`                                               | `home/dot_agents/skills`                                       | Plain files. Codex reads this directory as its user skills.                             |
+| `~/.claude/skills/*`                                               | The same files, included from `home/dot_claude/skills`         | Claude Code does not read `~/.agents`, so each shared skill is rendered a second time.  |
+| Claude Code plugins                                                | `enabledPlugins` and `extraKnownMarketplaces` in `agents.yaml` | Declared only. Claude Code does not install from settings; see below.                   |
 
-Everything else under `~/.codex` and `~/.claude` is ignored: `auth.json`, `~/.claude.json`, sessions, transcripts, plugin caches, memories, and the allow lists (`~/.codex/rules`, Codex project trust, Claude `permissions`). Claude's `permissions` and `autoMode` keys are never touched because they are machine-local and can hold work-specific text.
+Everything else under `~/.codex`, `~/.claude`, and `~/.gemini` is ignored: `auth.json`, `~/.claude.json`, `~/.gemini/config/config.json`, OAuth tokens, sessions, transcripts, plugin caches, memories, and the allow lists (`~/.codex/rules`, Codex project trust, Claude `permissions`). Claude's `permissions` and `autoMode` keys are never touched because they are machine-local and can hold work-specific text.
 
 `~/.claude/rules`, `~/.claude/agents`, `~/.claude/skills`, and `~/.claude/keybindings.json` are allowlisted, so a new file there can be added with `chezmoi add`.
 
@@ -67,7 +67,7 @@ The two merged files are the only targets with app state in them. Before the fir
 3. Review. The first `config.toml` diff is long because the file is re-serialized. Check that every `[projects."..."]`, `[plugins."..."]`, and `[marketplaces.*]` table appears on the `+` side, and that `permissions` and `autoMode` survive in `settings.json`:
 
    ```bash
-   chezmoi diff ~/.codex/AGENTS.md ~/.claude/CLAUDE.md
+   chezmoi diff ~/.codex/AGENTS.md ~/.claude/CLAUDE.md ~/.gemini/GEMINI.md
    chezmoi diff ~/.codex/config.toml ~/.claude/settings.json
    ```
 
@@ -112,7 +112,7 @@ chezmoi diff ~/.codex/config.toml ~/.claude/settings.json
 chezmoi apply
 ```
 
-The working agreement lives in `home/.chezmoitemplates/agent-constitution.md`. Keep it under 200 lines: both agents load it into every session, and shorter files are followed more reliably.
+The working agreement lives in `home/.chezmoitemplates/agent-constitution.md`. Keep it under 200 lines: every agent loads it into every session, and shorter files are followed more reliably.
 
 The agreement is written to outlast model releases, so it describes how you want to work and stays silent about any one model's habits. Rules that exist only to counter a model's quirk belong in settings, where a version bump can change them without touching the text: `outputStyle` for Claude Code, `model_verbosity` and `personality` for Codex, both in `agents.yaml`. Revisit the agreement when an agent keeps doing something you dislike across models, not when a vendor publishes a new prompting guide.
 

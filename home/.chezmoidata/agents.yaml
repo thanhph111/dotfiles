@@ -36,7 +36,7 @@ agents:
           - current-dir
           - context-usage
       desktop:
-        git-commit-instructions: 'Commit messages follow this repository''s convention: check its AGENTS.md, CLAUDE.md, and CONTRIBUTING first, and match the recent git log when they say nothing. With no convention anywhere, write a sentence-case imperative subject. No Co-Authored-By trailer, no generated-with footer, no tool attribution.'
+        git-commit-instructions: 'Commit messages follow this repository''s convention: check its AGENTS.md, CLAUDE.md, and CONTRIBUTING first, and match the recent git log when they say nothing. With no convention anywhere, write a sentence-case imperative subject. Add a concise body for any non-trivial commit covering why the change exists, what changed, key tradeoffs or caveats, and links to related issues, ADRs, or evidence. No Co-Authored-By trailer, no generated-with footer, no tool attribution.'
         git-pull-request-merge-method: squash
         git-branch-prefix: feature/
 

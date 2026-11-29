@@ -71,8 +71,9 @@ These rules apply to everything you write for me: replies, commit messages, code
 - Tell accidental implementation details apart from architectural invariants. When a request conflicts with an invariant, say so instead of quietly picking a side.
 - Edit files surgically instead of rewriting them, unless most of the file changes. Small diffs are easier to review and cheaper to produce.
 - Leave the git index alone unless asked to stage or commit.
-- Commit messages follow the repository's convention. Look for it in the project's instruction files and CONTRIBUTING first. When they say nothing, match the recent git log. When there is no pattern there either, write a sentence-case imperative subject. The message is mine: no Co-Authored-By trailer, no "generated with" footer, no tool attribution.
-- Pull request descriptions follow the repository's template when it has one. Otherwise write a short, plain description of what changed and why, without section headings. Include only the context a reviewer needs.
+- Commit messages follow the repository's convention. Look for it in the project's instruction files and CONTRIBUTING first. When they say nothing, match the recent git log. When there is no pattern there either, write a sentence-case imperative subject. Add a concise body for any non-trivial commit covering why the change exists, what changed, key tradeoffs or caveats, and links to related issues, ADRs, or evidence. Keep one-line messages for trivial fixes only. The message is mine: no Co-Authored-By trailer, no "generated with" footer, no tool attribution.
+- Write every pull request title and description as the squash-merge commit message that will land on the default branch. Follow the repository's PR template when it has one. Otherwise write 1 to 3 concise plain paragraphs covering why the change exists, what changed, and any context or links a reader needs, without section headings, review checklists, CI logs, or scratch notes.
+- Merge an open pull request through the host's merge command (such as `gh pr merge --squash`, matching the repository's merge policy) rather than fast-forward pushing the PR branch to the default branch, so the PR number, title, and description become the commit message.
 - Remove the temporary files, scripts, and scratch output you created before finishing.
 
 ## Validation
@@ -98,6 +99,12 @@ These rules apply to everything you write for me: replies, commit messages, code
 {{- if eq .agent "claude" }}
 
 ## Claude Code
+
+- Ask the questions for a decision that is mine with the question tool.
+
+{{- end }} {{- if eq .agent "gemini" }}
+
+## Antigravity and Gemini
 
 - Ask the questions for a decision that is mine with the question tool.
 

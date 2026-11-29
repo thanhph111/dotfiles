@@ -27,6 +27,9 @@
 .codex/**
 !.codex/AGENTS.md
 !.codex/config.toml
+!.gemini
+.gemini/**
+!.gemini/GEMINI.md
 
 {{/* mise writes its own lockfile and topgrade upgrades tools per machine, so the lock is state, not config. */}}
 .config/mise/mise.lock
