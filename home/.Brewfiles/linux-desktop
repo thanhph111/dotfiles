@@ -75,12 +75,6 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # Session attach/detach for the terminal
 brew "neurosnap/tap/zmx", trusted: true
-# Terminal interface for Antigravity agents
-cask "antigravity-cli"
-# Terminal-based AI coding assistant
-cask "claude-code"
-# OpenAI's coding agent that runs in your terminal
-cask "codex"
 cask "font-fira-code"
 cask "font-jetbrains-mono"
 cask "font-jetbrains-mono-nerd-font"
