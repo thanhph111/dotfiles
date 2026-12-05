@@ -1,1 +1,2 @@
-{{ includeTemplate "agent-constitution.md" (dict "agent" "gemini") -}}
+{{- $machine := includeTemplate "resolved-machine.json" . | fromJson -}}
+{{ includeTemplate "agent-constitution.md" (dict "agent" "gemini" "personal" (get $machine "personal" | default false)) -}}

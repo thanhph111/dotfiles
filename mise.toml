@@ -1,5 +1,6 @@
 [tools]
 dprint = 'latest'
+gitleaks = 'latest'
 prek = 'latest'
 rumdl = 'latest'
 uv = 'latest'

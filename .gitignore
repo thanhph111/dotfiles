@@ -261,3 +261,10 @@ $RECYCLE.BIN/
 *.lnk
 
 ### User configurations ###
+.mise.env
+.env
+.env.*
+mise.local.toml
+mise.*.local.toml
+.mise.local.toml
+!.mise.env.example

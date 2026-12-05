@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Run a command in the caller's working directory with a Lotus tenant's
+# SOPS-encrypted Kubernetes Secret decrypted strictly in memory.
+#
+# Usage: lotus-exec [--root <k8s-root>] <tenant> <sops-file> -- <command...>
+
+set -euo pipefail
+
+infra_dir=${LOTUS_INFRA_DIR:-$HOME/Documents/Projects/Personal/infrastructure}
+root="kubernetes/clusters/lotus"
+
+usage() {
+    printf 'Usage: lotus-exec [--root <k8s-root>] <tenant> <sops-file> -- <command...>\n' >&2
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+    --root)
+        if [[ $# -lt 2 ]]; then
+            usage
+            exit 2
+        fi
+        root=$2
+        shift 2
+        ;;
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    --)
+        shift
+        break
+        ;;
+    -*)
+        printf 'Unknown option: %s\n' "$1" >&2
+        usage
+        exit 2
+        ;;
+    *)
+        break
+        ;;
+    esac
+done
+
+if [[ $# -lt 3 ]]; then
+    usage
+    exit 2
+fi
+
+tenant=$1
+secret_file=$2
+shift 2
+
+if [[ "${1:-}" == "--" ]]; then
+    shift
+fi
+if [[ $# -eq 0 ]]; then
+    printf 'Missing command to run after --.\n' >&2
+    usage
+    exit 2
+fi
+
+if [[ ! -d "$infra_dir" ]]; then
+    printf 'Infrastructure repository not found: %s (set LOTUS_INFRA_DIR to override).\n' "$infra_dir" >&2
+    exit 1
+fi
+
+if [[ ! -r "$secret_file" ]]; then
+    printf 'SOPS secret file is missing or unreadable: %s\n' "$secret_file" >&2
+    exit 1
+fi
+
+caller_cwd=$PWD
+secret_dir=$(cd "$(dirname "$secret_file")" && pwd -P)
+abs_secret_file="$secret_dir/$(basename "$secret_file")"
+
+exec mise -C "$infra_dir" run --quiet tenant exec --cwd "$caller_cwd" "$root" "$tenant" "$abs_secret_file" -- "$@"

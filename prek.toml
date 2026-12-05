@@ -76,3 +76,10 @@ name = "ty"
 entry = "uv run ty check"
 language = "system"
 types_or = ["python", "pyi"]
+
+[[repos.hooks]]
+id = "gitleaks"
+name = "gitleaks"
+entry = "mise x -- gitleaks git --pre-commit --staged --redact --no-banner"
+language = "system"
+pass_filenames = false

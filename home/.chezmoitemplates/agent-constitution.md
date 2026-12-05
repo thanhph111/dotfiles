@@ -88,6 +88,19 @@ These rules apply to everything you write for me: replies, commit messages, code
 - Read with purpose: search to locate the relevant section before opening a large file.
 - When you delegate to a subagent, tell it to report outcomes rather than process.
 
+{{- if .personal }}
+
+## Personal secrets and variables
+
+The full standard lives in Scriptorium at `Notes/Career/Secret and variable governance.md`. In personal repositories, keep these invariants:
+
+- Keep code, scripts, `deploy/base/`, and tracked `mise` tasks public-safe: no secrets, real hostnames, bucket names, account IDs, project IDs, cross-repository paths, or 1Password item names. Only `deploy/overlays/<env>/` in private Lotus tenant repositories may hold environment grants and SOPS secrets.
+- Read plain environment variables in application code; never call `op` or `sops` from app code. Declare secrets and private variables in `.mise.env.example` and load `.mise.env` at the `mise` task level only, with `redact = true` and `required`. Keep non-secret local overrides in `mise.local.toml` (document optional keys in `[env]` comments rather than a separate example file). Use root `mise.toml` for simple repos, and move everything into `.mise/` (`.mise/config.toml`, `.mise/mise.lock`) once `.mise/tasks/` or `.mise/lib/` is needed.
+- Treat Lotus secrets as SOPS-only with zero copy in 1Password. Prefer native CLI logins (`gh`, `terraform`, `cf`, `wrangler`), then runtime-native stores, and keep 1Password minimal. For rare local commands needing a SOPS-only Lotus secret, use `lotus-exec` instead of adding decryption code to the repo.
+- Treat dotenv files as FIFO-safe streams (for 1Password Environments mounts): never check `[ -f ... ]` or `is_file()`, and read once into memory.
+
+{{- end }}
+
 {{- if eq .agent "codex" }}
 
 ## Codex

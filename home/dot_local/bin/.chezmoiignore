@@ -1,3 +1,8 @@
+{{- $machine := includeTemplate "resolved-machine.json" . | fromJson -}}
+{{- if not (get $machine "personal" | default false) }}
+lotus-exec
+{{- end }}
+
 {{/* Linux */}}
 {{ if eq .chezmoi.os "linux" }}
 {{/* The workspace cleaner reads the macOS Code support path. */}}
