@@ -1,4 +1,5 @@
 [global]
+cache-dir = "tmp/cache/rumdl"
 disable = ["line-length"]
 
 [no-hard-tabs]

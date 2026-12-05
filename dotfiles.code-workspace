@@ -33,10 +33,34 @@
             "**/*.egg-info": true,
             "**/*.lock": true,
             "**/.DS_Store": true,
+            "**/.antigravitycli": true,
+            "**/.cache": true,
+            "**/.claude": true,
+            "**/.codex": true,
+            "**/.cursor": true,
+            "**/.gemini": true,
             "**/.git": true,
+            "**/.local": true,
             "**/.ruff_cache": true,
+            "**/.rumdl_cache": true,
             "**/.venv": true,
-            "**/Thumbs.db": true
+            "**/Thumbs.db": true,
+            "tmp/cache": true
+        },
+        "files.watcherExclude": {
+            "**/.git/logs/**": true,
+            "**/.git/objects/**": true,
+            "**/.git/subtree-cache/**": true,
+            "**/.ruff_cache/**": true,
+            "**/.rumdl_cache/**": true,
+            "**/.venv/**": true,
+            "**/tmp/**": true
+        },
+
+        // Search
+        "search.exclude": {
+            "**/*.code-search": true,
+            "**/tmp": true
         },
 
         // Python
