@@ -34,6 +34,13 @@ if [[ "$code_server_enabled" == true ]]; then
         exit 0
     fi
 
+    # A user service normally stops when the user logs out. Lingering keeps
+    # the user manager running after logout and starts it during boot.
+    current_user="$(id -un)"
+    if [[ "$(loginctl show-user "$current_user" --property=Linger --value 2>/dev/null || true)" != yes ]]; then
+        sudo loginctl enable-linger "$current_user"
+    fi
+
     systemctl --user enable --now "$unit"
 else
     systemctl --user disable --now "$unit" 2>/dev/null || true
