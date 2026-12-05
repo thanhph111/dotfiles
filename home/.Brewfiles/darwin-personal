@@ -70,8 +70,6 @@ cask "antigravity"
 cask "antigravity-cli"
 # Temporary notes with calculations and extensible features
 cask "antinote"
-# Chromium based browser
-cask "arc"
 # Tool to customise input devices and automate computer systems
 cask "bettertouchtool"
 # 3D creation suite
@@ -90,18 +88,24 @@ cask "codex"
 cask "copilot-cli"
 # Server and cloud storage browser
 cask "cyberduck"
+# Monospaced coding typeface with ligatures for programming operators
 cask "font-fira-code"
+# Fira Code patched with Nerd Fonts developer icons
 cask "font-fira-code-nerd-font"
+# Monospaced coding face with a tall lowercase and programming ligatures
 cask "font-jetbrains-mono"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
+# Serif system typeface for Apple platforms
 cask "font-new-york"
+# Monospaced San Francisco typeface for code and terminals
 cask "font-sf-mono"
+# San Francisco Mono with programming ligatures and Nerd Fonts icons
 cask "font-sf-mono-nerd-font-ligaturized"
+# San Francisco system typeface for Apple platforms
 cask "font-sf-pro"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
-# Web browser
-cask "google-chrome"
 # Download manager for URLs, magnet links, and torrent files
 cask "thsnkhn/harbor/harbor", trusted: true
 # Utility to hide menu bar items
@@ -148,8 +152,6 @@ cask "transmission"
 cask "visual-studio-code"
 # Messaging and calling application
 cask "zalo"
-# Multiplayer code editor
-cask "zed"
 # Collect, organise, cite, and share research sources
 cask "zotero"
 mas "CleanMyKeyboard", id: 6468120888
