@@ -4,7 +4,9 @@
 # shellcheck shell=bash
 
 #USAGE about "Operate the Spotifyd player service"
-#USAGE cmd "login" help="Run the OAuth login and protect the saved token"
+#USAGE cmd "login" help="Run the OAuth login and protect the saved token" {
+#USAGE     flag "--oauth-port <port>" help="Loopback port for the OAuth callback, default 8898"
+#USAGE }
 
 # Spotifyd's OAuth login is seven steps, and three of them exist only to keep
 # the saved token private: the 0700 cache directory, the umask, and the two
@@ -16,10 +18,17 @@ set -euo pipefail
 case "${1:-}" in
 login) ;;
 *)
-    echo "usage: dot-spotifyd login" >&2
+    echo "usage: dot-spotifyd login [--oauth-port <port>]" >&2
     exit 2
     ;;
 esac
+
+# Default away from 8000, which Lotus's Traefik gateway binds on loopback.
+oauth_port="${usage_oauth_port:-8898}"
+if [[ ! "$oauth_port" =~ ^[0-9]+$ ]] || ((oauth_port < 1 || oauth_port > 65535)); then
+    printf 'Invalid OAuth port: %s\n' "$oauth_port" >&2
+    exit 2
+fi
 
 cache="$HOME/.cache/spotifyd"
 
@@ -65,7 +74,7 @@ umask 077
 if [[ "$headless" == true ]]; then
     # Replay the browser's callback on this host. The login process keeps the
     # verifier needed to exchange its code, so credentials stay on the server.
-    exec 3< <(exec spotifyd authenticate </dev/null 2>&1)
+    exec 3< <(exec spotifyd authenticate --oauth-port "$oauth_port" </dev/null 2>&1)
     auth_pid=$!
     while IFS= read -r line <&3; do
         printf '%s\n' "$line"
@@ -104,7 +113,7 @@ if [[ "$headless" == true ]]; then
     wait "$auth_pid"
     auth_pid=
 else
-    spotifyd authenticate
+    spotifyd authenticate --oauth-port "$oauth_port"
 fi
 
 chmod 700 "$cache/oauth"

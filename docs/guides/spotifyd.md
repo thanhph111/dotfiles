@@ -27,7 +27,7 @@ dot-spotifyd login
 Complete these steps in your browser and the same server terminal:
 
 1. Open the printed `Browse to` link in your browser and approve Spotify access.
-2. After approval, copy the full `http://127.0.0.1:8000/login?...` URL from the address bar. A connection error on this page is expected when the browser runs on another machine.
+2. After approval, copy the full `http://127.0.0.1:8898/login?...` URL from the address bar (pass `--oauth-port <port>` to `dot-spotifyd login` if another port is needed). A connection error on this page is expected when the browser runs on another machine.
 3. Paste the URL at the command's `Returned URL` prompt and press Enter. The pasted URL is hidden. If the browser already reports success, press Enter without pasting a URL.
 
 The command sends the callback to the server's local listener, protects the saved credentials, and starts the player. If you cancel or login fails, it stops the login process and restarts the player if it was running before login.
