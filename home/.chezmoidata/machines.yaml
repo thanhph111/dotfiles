@@ -15,7 +15,6 @@ machines:
   matches:
     hostnames:
       arwen: arwen
-      rev-9: rev-9
       tars: tars
     hostnamePrefixes:
       vm02-: sonny
@@ -24,57 +23,6 @@ machines:
     arwen:
       displayName: Arwen
       profile: windows-desktop
-
-    rev-9:
-      displayName: Rev-9
-      profile: linux-desktop
-      features:
-        linux:
-          install:
-            apt:
-              repositories:
-                # Containers run only in k3s, which has its own containerd.
-                docker:
-                  enabled: false
-                nvidia_container_toolkit:
-                  enabled: true
-          security:
-            sudo_ssh_agent_auth:
-              enabled: true
-          network:
-            ufw:
-              rules:
-                k3s_pods:
-                  enabled: true
-                k3s_services:
-                  enabled: true
-            # Its kernel otherwise accepts LAN packets that forge a pod or
-            # container address, and k3s's network policy chains accept a
-            # live pod's address before UFW sees it.
-            reverse_path_filter:
-              enabled: true
-          services:
-            ssh_server:
-              enabled: true
-            xrdp:
-              enabled: true
-            code_server:
-              enabled: true
-              host: 127.0.0.1
-              port: 9999
-            samba:
-              enabled: true
-            k3s:
-              enabled: true
-              # The private name of the environment Lotus's API server,
-              # which Cloudflare Gateway resolves to this host for WARP.
-              tls_san: [lotus.home.arpa]
-          apps:
-            codex:
-              # Codex LB runs on this host as a tenant of Lotus, at the address
-              # that its record grants, which only this host reaches, so the
-              # Codex CLI skips the Cloudflare round trip.
-              provider_base_url: http://10.43.0.21:2455/backend-api/codex
 
     sonny:
       displayName: Sonny

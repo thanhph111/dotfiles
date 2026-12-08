@@ -133,7 +133,7 @@ Local overrides are for unknown machines only.
 The current shape stores those values under .local. The compatibility
 block below also reads the old top-level shape when .local is empty, but
 only for unknown machines. This keeps old one-off machines working while
-preventing stale local answers from changing a known host like Rev-9.
+preventing stale local answers from changing a known host like TARS.
 */ -}}
 {{- $localOverrides := get . "local" | default dict -}}
 

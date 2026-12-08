@@ -1,6 +1,6 @@
 # k3s
 
-k3s is a compact Kubernetes for one machine. On Rev-9 it runs Lotus, an environment of the container platform for my projects. Dotfiles owns the host side of the cluster, and the infrastructure repository owns everything inside it, as its [platform architecture](https://github.com/thanhph111/infrastructure/blob/main/docs/platform/architecture.md) describes.
+k3s is a compact Kubernetes for one machine. This guide covers installing k3s through chezmoi on Debian or Ubuntu hosts. (Lotus on GERTY now uses the declarative NixOS host layer in [`infrastructure/hosts/`](https://github.com/thanhph111/infrastructure/tree/main/hosts) rather than chezmoi.)
 
 ## Ownership
 
@@ -48,7 +48,7 @@ The script installs the pinned release with the installer from that release's ow
 - **No packaged Traefik or ServiceLB.** They would take the host's ports 80 and 443. The platform runs its own gateway on `127.0.0.1` instead.
 - **Secrets encryption.** k3s encrypts Secrets in its datastore.
 - **Host protection and image garbage collection.** Kubelet reserves CPU and memory for the OS and Kubernetes daemons (`system-reserved`, `kube-reserved`), sets hard eviction thresholds (`eviction-hard`), and prunes unused container images between 70% and 50% disk use so `containerd` does not fill the root disk.
-- **Extra API server names** in `tls_san`. The certificate covers the machine's own names, so a tool that reaches the API server by another name needs it listed. Rev-9 lists `lotus.home.arpa`, which Cloudflare Gateway resolves to Rev-9 for the owner, for tools such as Radar on the Mac. Changing the list restarts k3s once, and the running pods keep running.
+- **Extra API server names** in `tls_san`. The certificate covers the machine's own names, so a tool that reaches the API server by another name needs it listed (for example `lotus.home.arpa`, resolved over Cloudflare Gateway for WARP clients). Changing the list restarts k3s once, and the running pods keep running.
 - **A root-only admin kubeconfig.** k3s writes `/etc/rancher/k3s/k3s.yaml` owned by root with mode `0600`. If my user could read it, every process of mine, the Codex Remote service included, would hold cluster-admin rights. Use `sudo k3s kubectl` on the host. The plain `kubectl` command stays the Homebrew client.
 
 ## Firewall
@@ -59,7 +59,7 @@ Both rules accept traffic only through `cni0`, the bridge that every pod on a si
 
 UFW cannot close that path alone. k3s's network policy controller accepts a packet from the address of a running pod before UFW sees it, whatever interface it came through. A k3s host therefore also turns on `network.reverse_path_filter`, so the kernel drops a LAN packet that carries a pod or container address before any firewall rule runs.
 
-The API server's port 6443 stays closed to the LAN. An enrolled WARP device reaches it through the tunnel's private route to Rev-9, because `cloudflared` connects to it from the host itself.
+The API server's port 6443 stays closed to the LAN. An enrolled WARP device reaches it through the tunnel's private route to the host, because `cloudflared` connects to it from the host itself.
 
 ## Upgrade
 

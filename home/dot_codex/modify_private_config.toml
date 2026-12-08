@@ -16,7 +16,7 @@ formatting and additions never show up as drift. Anything else triggers a
 rewrite, and that rewrite comes out with the switch, then sorted keys and no
 comments.
 
-The codex-lb base URL differs per machine (Rev-9 hosts the balancer), so it
+The codex-lb base URL can be overridden per machine, so it
 comes from the resolved features instead of agents.yaml.
 
 The template declares the codex-lb provider but never selects it. The file
