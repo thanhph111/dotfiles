@@ -94,6 +94,7 @@ remove_managed_config() {
     remove_file /etc/ssh/sshd_config.d/disable-password-login.conf
     remove_file /etc/ssh/sshd_config.d/trust-ca.conf
     remove_file /etc/ssh/sshd_config.d/accept-env.conf
+    remove_file /etc/ssh/sshd_config.d/99-hardening.conf
 }
 
 if [[ "$ssh_server_enabled" != true ]]; then
@@ -131,6 +132,16 @@ fi
 write_file /etc/ssh/sshd_config.d/accept-env.conf <<'EOF'
 # Oh My Posh config
 AcceptEnv OMP_CONFIG
+EOF
+
+write_file /etc/ssh/sshd_config.d/99-hardening.conf <<'EOF'
+# Prefer hybrid post-quantum key exchange, 256-bit symmetric ciphers, and non-RSA keys.
+HostKey /etc/ssh/ssh_host_ed25519_key
+KexAlgorithms -diffie-hellman-*
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+PubkeyAcceptedAlgorithms -ssh-rsa*,rsa-sha2-*
+CASignatureAlgorithms -ssh-rsa*,rsa-sha2-*
 EOF
 
 if sshd_path="$(find_command sshd /usr/sbin/sshd /usr/local/sbin/sshd)"; then

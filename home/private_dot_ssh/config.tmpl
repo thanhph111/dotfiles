@@ -39,9 +39,21 @@ Host i-*
 # The proxy looks the VM up by name, so %h must be the VM name: add a HostName
 # line when the alias differs. Run ~/.ssh/azure-bastion-proxy --help for details.
 
+# git.blender.org currently presents only an RSA host key.
+Host git.blender.org
+    HostKeyAlgorithms +rsa-sha2-512,rsa-sha2-256
+
 # General defaults stay last. OpenSSH keeps the first value it sees for most
 # options, so earlier host/project blocks must get the first chance to decide.
 Host *
+    # Drop classical Diffie-Hellman and RSA while keeping OpenSSH's newest
+    # hybrid post-quantum key exchange and 256-bit symmetric ciphers first.
+    KexAlgorithms -diffie-hellman-*
+    Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
+    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+    HostKeyAlgorithms -ssh-rsa*,rsa-sha2-*
+    PubkeyAcceptedAlgorithms -ssh-rsa*,rsa-sha2-*
+    CASignatureAlgorithms -ssh-rsa*,rsa-sha2-*
     AddKeysToAgent yes
 {{- if eq .chezmoi.os "darwin" }}
     UseKeychain yes
