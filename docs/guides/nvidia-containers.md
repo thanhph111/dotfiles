@@ -1,5 +1,7 @@
 # NVIDIA containers
 
+**Status:** Dormant Debian/Ubuntu feature, off by default and unused by active machines while bare-metal server hosts run declarative NixOS. Kept while the Linux chezmoi scripts remain in this repository.
+
 The NVIDIA Container Toolkit gives containers access to a host GPU: pods in [k3s](./k3s.md), and Docker services on a machine that enables Docker. A workload still has to ask for the GPU, because the NVIDIA runtime is never the default.
 
 ## Ownership

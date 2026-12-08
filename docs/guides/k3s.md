@@ -1,6 +1,8 @@
 # k3s
 
-k3s is a compact Kubernetes for one machine. This guide covers installing k3s through chezmoi on Debian or Ubuntu hosts. (Lotus on GERTY now uses the declarative NixOS host layer in [`infrastructure/hosts/`](https://github.com/thanhph111/infrastructure/tree/main/hosts) rather than chezmoi.)
+**Status:** Dormant Debian/Ubuntu feature, off by default and unused by active machines while bare-metal server hosts run declarative NixOS. Kept while the Linux chezmoi scripts remain in this repository.
+
+k3s is a compact Kubernetes for one machine. This guide covers installing k3s through chezmoi on Debian or Ubuntu hosts.
 
 ## Ownership
 
