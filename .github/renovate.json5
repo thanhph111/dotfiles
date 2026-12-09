@@ -1,6 +1,6 @@
 // dotfiles is public, and Renovate does not let a public repository read a
 // preset from a private one. So this config repeats the default preset in
-// thanhph111/infrastructure, github/accounts/thanhph111/renovate/default.json5,
+// thanhph111/infrastructure, foundation/github/renovate/default.json5,
 // and adds dotfiles' own managers and rules. Change both together.
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",

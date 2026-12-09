@@ -2,25 +2,25 @@
 # Run a command in the caller's working directory with a Lotus tenant's
 # SOPS-encrypted Kubernetes Secret decrypted strictly in memory.
 #
-# Usage: lotus-exec [--root <k8s-root>] <tenant> <sops-file> -- <command...>
+# Usage: lotus-exec [--env <env> | --root <k8s-root>] <tenant> <sops-file> -- <command...>
 
 set -euo pipefail
 
 infra_dir=${LOTUS_INFRA_DIR:-$HOME/Documents/Projects/Personal/infrastructure}
-root="kubernetes/clusters/lotus"
+target="lotus"
 
 usage() {
-    printf 'Usage: lotus-exec [--root <k8s-root>] <tenant> <sops-file> -- <command...>\n' >&2
+    printf 'Usage: lotus-exec [--env <env> | --root <k8s-root>] <tenant> <sops-file> -- <command...>\n' >&2
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-    --root)
+    --env | --root)
         if [[ $# -lt 2 ]]; then
             usage
             exit 2
         fi
-        root=$2
+        target=$2
         shift 2
         ;;
     -h | --help)
@@ -74,4 +74,4 @@ caller_cwd=$PWD
 secret_dir=$(cd "$(dirname "$secret_file")" && pwd -P)
 abs_secret_file="$secret_dir/$(basename "$secret_file")"
 
-exec mise -C "$infra_dir" run --quiet tenant exec --cwd "$caller_cwd" "$root" "$tenant" "$abs_secret_file" -- "$@"
+exec mise -C "$infra_dir" run --quiet tenant exec --cwd "$caller_cwd" "$target" "$tenant" "$abs_secret_file" -- "$@"
