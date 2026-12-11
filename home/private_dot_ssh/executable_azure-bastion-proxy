@@ -6,7 +6,7 @@ program=${0##*/}
 usage() {
     cat <<'EOF'
 Usage:
-  azure-bastion-proxy BASTION_RESOURCE_GROUP BASTION_NAME TARGET_VM PORT
+  azure-bastion-proxy [--subscription SUBSCRIPTION] BASTION_RESOURCE_GROUP BASTION_NAME TARGET_VM PORT
 
 Connect SSH through an Azure Bastion native-client tunnel.
 
@@ -14,8 +14,9 @@ The Bastion host must have native tunneling enabled. The target VM must already
 be running and must accept SSH from the Bastion subnet. This script never starts,
 stops, or changes the Bastion host or target VM.
 
-TARGET_VM is looked up by name in the active Azure subscription. The lookup must
-find exactly one VM.
+TARGET_VM is looked up by name in SUBSCRIPTION when --subscription (-s) is set,
+or in the active Azure subscription otherwise. The lookup must find exactly one
+VM.
 EOF
 }
 
@@ -24,10 +25,35 @@ die() {
     exit 1
 }
 
-if (($# == 1)) && [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
-    usage
-    exit 0
-fi
+subscription=
+while (($# > 0)); do
+    case $1 in
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        -s | --subscription)
+            (($# >= 2)) && [[ -n $2 ]] || die "$1 requires a subscription name or ID"
+            subscription=$2
+            shift 2
+            ;;
+        --subscription=*)
+            subscription=${1#--subscription=}
+            [[ -n $subscription ]] || die "--subscription requires a subscription name or ID"
+            shift
+            ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            die "unknown option: $1"
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
 
 (($# == 4)) || {
     usage >&2
@@ -42,6 +68,12 @@ port=$4
 # Keep values safe to pass as Azure CLI arguments. These names come from the
 # SSH config, but rejecting option-like or unexpected values makes failures clear.
 resource_name_pattern='^[A-Za-z0-9._() -]+$'
+subscription_args=()
+if [[ -n $subscription ]]; then
+    [[ $subscription != -* ]] || die "invalid subscription"
+    [[ $subscription =~ $resource_name_pattern ]] || die "invalid subscription"
+    subscription_args=(--subscription "$subscription")
+fi
 [[ $bastion_resource_group != -* ]] || die "invalid Bastion resource group"
 [[ $bastion_name != -* ]] || die "invalid Bastion name"
 [[ $target_vm != -* ]] || die "invalid target VM name"
@@ -72,11 +104,16 @@ if [[ -z ${AZURE_CONFIG_DIR:-} && -d $HOME/.local/share/azure ]]; then
     export AZURE_CONFIG_DIR="$HOME/.local/share/azure"
 fi
 
-"${azure[@]}" account show --output none --only-show-errors ||
+if ! "${azure[@]}" account show "${subscription_args[@]+"${subscription_args[@]}"}" --output none --only-show-errors; then
+    if [[ -n $subscription ]]; then
+        die "Azure CLI is not signed in or cannot access subscription $subscription"
+    fi
     die "Azure CLI is not signed in"
+fi
 
 target_resource_ids=$(
     "${azure[@]}" resource list \
+        "${subscription_args[@]+"${subscription_args[@]}"}" \
         --name "$target_vm" \
         --resource-type Microsoft.Compute/virtualMachines \
         --query '[].id' \
@@ -86,11 +123,12 @@ target_resource_ids=$(
 
 [[ -n $target_resource_ids ]] || die "could not find target VM $target_vm"
 [[ $target_resource_ids != *$'\n'* ]] ||
-    die "more than one VM is named $target_vm in the active Azure subscription"
+    die "more than one VM is named $target_vm in the selected Azure subscription"
 target_resource_id=$target_resource_ids
 
 tunneling_enabled=$(
     "${azure[@]}" resource show \
+        "${subscription_args[@]+"${subscription_args[@]}"}" \
         --resource-group "$bastion_resource_group" \
         --name "$bastion_name" \
         --resource-type Microsoft.Network/bastionHosts \
@@ -133,6 +171,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 "${azure[@]}" network bastion tunnel \
+    "${subscription_args[@]+"${subscription_args[@]}"}" \
     --resource-group "$bastion_resource_group" \
     --name "$bastion_name" \
     --target-resource-id "$target_resource_id" \

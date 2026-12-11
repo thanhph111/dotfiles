@@ -30,11 +30,12 @@ Host i-*
     ProxyCommand ~/.ssh/ssm-proxy '%h' '%p'
 
 # SSH to Azure VMs through an Azure Bastion native-client tunnel. The Bastion
-# resource group and name are account-specific, so the host blocks live in the
-# 1Password "SSH servers" note that becomes ~/.ssh/config.d/1password, not here:
+# subscription, resource group, and name are account-specific, so the host
+# blocks live in the 1Password "SSH servers" note that becomes
+# ~/.ssh/config.d/1password, not here:
 #
 #     Host azure-*
-#         ProxyCommand ~/.ssh/azure-bastion-proxy <resource-group> <bastion-name> '%h' '%p'
+#         ProxyCommand ~/.ssh/azure-bastion-proxy --subscription <subscription> <resource-group> <bastion-name> '%h' '%p'
 #
 # The proxy looks the VM up by name, so %h must be the VM name: add a HostName
 # line when the alias differs. Run ~/.ssh/azure-bastion-proxy --help for details.
