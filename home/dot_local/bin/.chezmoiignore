@@ -1,6 +1,6 @@
 {{- $machine := includeTemplate "resolved-machine.json" . | fromJson -}}
 {{- if not (get $machine "personal" | default false) }}
-lotus-exec
+homelab
 {{- end }}
 
 {{/* Linux */}}

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Thin public-safe launcher for the unified homelab CLI implemented inside the
+# user's local infrastructure repository (.mise/tasks/homelab).
+
+set -euo pipefail
+
+config_file="${XDG_CONFIG_HOME:-$HOME/.config}/homelab/config"
+if [[ -z "${HOMELAB_INFRA_DIR:-}" && -r "$config_file" ]]; then
+    # shellcheck disable=SC1090
+    source "$config_file"
+fi
+if [[ -z "${HOMELAB_INFRA_DIR:-}" || ! -d "$HOMELAB_INFRA_DIR" ]]; then
+    printf 'homelab is not initialized. Run "mise run homelab init" in your infrastructure repository, or set HOMELAB_INFRA_DIR.\n' >&2
+    exit 1
+fi
+
+export HOMELAB_CALLER_PWD="$PWD"
+exec mise -C "$HOMELAB_INFRA_DIR" run --quiet homelab -- "$@"
