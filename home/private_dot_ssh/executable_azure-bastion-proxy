@@ -1,10 +1,39 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""OpenSSH ProxyCommand for Azure Bastion native-client tunnels."""
 
-program=${0##*/}
+from __future__ import annotations
 
-usage() {
-    cat <<'EOF'
+import errno
+import hashlib
+import os
+import re
+import selectors
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import IO, NoReturn
+
+RESOURCE_NAME_RE = re.compile(r"^[A-Za-z0-9._() -]+$")
+SIMPLE_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+AUTH_ERROR_RE = re.compile(
+    r"az login|AADSTS|not logged in|authentication|authorization", re.IGNORECASE
+)
+
+STARTUP_TIMEOUT_S = 30.0
+STARTUP_POLL_S = 0.05
+FIRST_BYTE_TIMEOUT_S = 8.0
+CONNECT_TIMEOUT_S = 10.0
+EOF_GRACE_S = 0.2
+STOP_GRACE_S = 1.0
+RELAY_CHUNK_BYTES = 65536
+RELAY_BUFFER_LIMIT = 262144
+
+USAGE = """\
 Usage:
   azure-bastion-proxy [--subscription SUBSCRIPTION] BASTION_RESOURCE_GROUP BASTION_NAME TARGET_VM PORT
 
@@ -16,203 +45,623 @@ stops, or changes the Bastion host or target VM.
 
 TARGET_VM is looked up by name in SUBSCRIPTION when --subscription (-s) is set,
 or in the active Azure subscription otherwise. The lookup must find exactly one
-VM.
-EOF
-}
+VM, and named-subscription lookups are cached under ~/.cache/azure-bastion-proxy.
+"""
 
-die() {
-    printf '%s: %s\n' "$program" "$*" >&2
-    exit 1
-}
 
-subscription=
-while (($# > 0)); do
-    case $1 in
-        -h | --help)
-            usage
-            exit 0
-            ;;
-        -s | --subscription)
-            (($# >= 2)) && [[ -n $2 ]] || die "$1 requires a subscription name or ID"
-            subscription=$2
-            shift 2
-            ;;
-        --subscription=*)
-            subscription=${1#--subscription=}
-            [[ -n $subscription ]] || die "--subscription requires a subscription name or ID"
-            shift
-            ;;
-        --)
-            shift
+class _SignalExit(BaseException):
+    def __init__(self, signum: int) -> None:
+        super().__init__(signum)
+        self.signum = signum
+
+
+class _ProxyError(Exception):
+    pass
+
+
+def die(program: str, message: str) -> NoReturn:
+    sys.stderr.write(f"{program}: {message}\n")
+    sys.stderr.flush()
+    raise SystemExit(1)
+
+
+def parse_args(program: str, argv: list[str]) -> tuple[str, str, str, str, int]:
+    subscription = ""
+    index = 0
+    while index < len(argv):
+        arg = argv[index]
+        if arg in ("-h", "--help"):
+            sys.stdout.write(USAGE)
+            raise SystemExit(0)
+        if arg in ("-s", "--subscription"):
+            if index + 1 >= len(argv) or not argv[index + 1]:
+                die(program, f"{arg} requires a subscription name or ID")
+            subscription = argv[index + 1]
+            index += 2
+            continue
+        if arg.startswith("--subscription="):
+            subscription = arg[len("--subscription=") :]
+            if not subscription:
+                die(program, "--subscription requires a subscription name or ID")
+            index += 1
+            continue
+        if arg == "--":
+            index += 1
             break
-            ;;
-        -*)
-            die "unknown option: $1"
-            ;;
-        *)
-            break
-            ;;
-    esac
-done
+        if arg.startswith("-"):
+            die(program, f"unknown option: {arg}")
+        break
 
-(($# == 4)) || {
-    usage >&2
-    exit 2
-}
+    positional = argv[index:]
+    if len(positional) != 4:
+        sys.stderr.write(USAGE)
+        raise SystemExit(2)
 
-bastion_resource_group=$1
-bastion_name=$2
-target_vm=$3
-port=$4
+    bastion_rg, bastion_name, target_vm, port_text = positional
 
-# Keep values safe to pass as Azure CLI arguments. These names come from the
-# SSH config, but rejecting option-like or unexpected values makes failures clear.
-resource_name_pattern='^[A-Za-z0-9._() -]+$'
-subscription_args=()
-if [[ -n $subscription ]]; then
-    [[ $subscription != -* ]] || die "invalid subscription"
-    [[ $subscription =~ $resource_name_pattern ]] || die "invalid subscription"
-    subscription_args=(--subscription "$subscription")
-fi
-[[ $bastion_resource_group != -* ]] || die "invalid Bastion resource group"
-[[ $bastion_name != -* ]] || die "invalid Bastion name"
-[[ $target_vm != -* ]] || die "invalid target VM name"
-[[ $bastion_resource_group =~ $resource_name_pattern ]] || die "invalid Bastion resource group"
-[[ $bastion_name =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid Bastion name"
-[[ $target_vm =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid target VM name"
+    # Reject option-like or unexpected values before passing them to Azure CLI.
+    if subscription:
+        if subscription.startswith("-") or not RESOURCE_NAME_RE.match(subscription):
+            die(program, "invalid subscription")
+    if bastion_rg.startswith("-") or not RESOURCE_NAME_RE.match(bastion_rg):
+        die(program, "invalid Bastion resource group")
+    if bastion_name.startswith("-") or not SIMPLE_NAME_RE.match(bastion_name):
+        die(program, "invalid Bastion name")
+    if target_vm.startswith("-") or not SIMPLE_NAME_RE.match(target_vm):
+        die(program, "invalid target VM name")
+    if not port_text.isascii() or not port_text.isdigit():
+        die(program, "port must be a number")
 
-[[ $port =~ ^[0-9]+$ ]] || die "port must be a number"
-port_number=$((10#$port))
-((port_number >= 1 && port_number <= 65535)) || die "port must be between 1 and 65535"
+    port_number = int(port_text, 10)
+    if not 1 <= port_number <= 65535:
+        die(program, "port must be between 1 and 65535")
 
-command -v nc >/dev/null 2>&1 || die "nc was not found in PATH"
-command -v python3 >/dev/null 2>&1 || die "python3 was not found in PATH"
+    return subscription, bastion_rg, bastion_name, target_vm, port_number
 
-# Prefer an active Azure CLI. Fall back to mise from $HOME so this works when
-# SSH is launched by VS Code or inside a repo with a locked project mise.toml.
-if command -v az >/dev/null 2>&1; then
-    azure=(az)
-elif command -v mise >/dev/null 2>&1; then
-    azure=(mise -C "$HOME" x azure-cli -- az)
-else
-    die "Azure CLI was not found; install az or mise"
-fi
 
-# This machine keeps Azure CLI state outside the default ~/.azure directory.
-# Respect an explicit override on other machines.
-if [[ -z ${AZURE_CONFIG_DIR:-} && -d $HOME/.local/share/azure ]]; then
-    export AZURE_CONFIG_DIR="$HOME/.local/share/azure"
-fi
+def build_env() -> dict[str, str]:
+    env = os.environ.copy()
+    # Keep Azure CLI state outside ~/.azure when that layout is present.
+    default_dir = Path.home() / ".local" / "share" / "azure"
+    if not env.get("AZURE_CONFIG_DIR") and default_dir.is_dir():
+        env["AZURE_CONFIG_DIR"] = str(default_dir)
+    return env
 
-if ! "${azure[@]}" account show "${subscription_args[@]+"${subscription_args[@]}"}" --output none --only-show-errors; then
-    if [[ -n $subscription ]]; then
-        die "Azure CLI is not signed in or cannot access subscription $subscription"
-    fi
-    die "Azure CLI is not signed in"
-fi
 
-target_resource_ids=$(
-    "${azure[@]}" resource list \
-        "${subscription_args[@]+"${subscription_args[@]}"}" \
-        --name "$target_vm" \
-        --resource-type Microsoft.Compute/virtualMachines \
-        --query '[].id' \
-        --output tsv \
-        --only-show-errors
-) || die "could not look up target VM $target_vm"
+def resolve_az_bin(env: dict[str, str]) -> str:
+    az_bin = shutil.which("az", path=env.get("PATH"))
+    if not az_bin:
+        mise_bin = shutil.which("mise", path=env.get("PATH"))
+        if not mise_bin:
+            raise _ProxyError("Azure CLI was not found; install az or mise")
+        result = subprocess.run(
+            [mise_bin, "-C", str(Path.home()), "x", "azure-cli", "--", "which", "az"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            env=env,
+            check=False,
+        )
+        lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        if result.returncode != 0 or not lines:
+            raise _ProxyError("Azure CLI was not found via mise; install azure-cli")
+        az_bin = lines[-1]
 
-[[ -n $target_resource_ids ]] || die "could not find target VM $target_vm"
-[[ $target_resource_ids != *$'\n'* ]] ||
-    die "more than one VM is named $target_vm in the selected Azure subscription"
-target_resource_id=$target_resource_ids
+    if not os.access(az_bin, os.X_OK):
+        raise _ProxyError(f"Azure CLI binary is not executable: {az_bin}")
+    return az_bin
 
-tunneling_enabled=$(
-    "${azure[@]}" resource show \
-        "${subscription_args[@]+"${subscription_args[@]}"}" \
-        --resource-group "$bastion_resource_group" \
-        --name "$bastion_name" \
-        --resource-type Microsoft.Network/bastionHosts \
-        --query properties.enableTunneling \
-        --output tsv \
-        --only-show-errors
-) || die "could not read Bastion host $bastion_resource_group/$bastion_name"
 
-[[ $tunneling_enabled == true ]] ||
-    die "native tunneling is not enabled on $bastion_resource_group/$bastion_name"
+def cache_path_for(env: dict[str, str], subscription: str, target_vm: str) -> Path:
+    xdg_cache = env.get("XDG_CACHE_HOME")
+    base = Path(xdg_cache) if xdg_cache else Path.home() / ".cache"
+    key = "\0".join((env.get("AZURE_CONFIG_DIR", ""), subscription, target_vm))
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return base / "azure-bastion-proxy" / f"{digest}.id"
 
-# Ask the kernel for a free loopback port. Azure CLI will bind it immediately
-# below; the small gap is acceptable because each SSH connection has its own port.
-local_port=$(
-    python3 - <<'PY'
-import socket
 
-with socket.socket() as listener:
-    listener.bind(("127.0.0.1", 0))
-    print(listener.getsockname()[1])
-PY
-)
-
-work_dir=$(mktemp -d "${TMPDIR:-/tmp}/azure-bastion-proxy.XXXXXX")
-tunnel_log=$work_dir/tunnel.log
-tunnel_pid=
-
-cleanup() {
-    if [[ -n $tunnel_pid ]]; then
-        local pid=$tunnel_pid
-        tunnel_pid=
-        kill "$pid" >/dev/null 2>&1 || true
-        wait "$pid" 2>/dev/null || true
-    fi
-    rm -rf "$work_dir"
-}
-trap cleanup EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
-
-"${azure[@]}" network bastion tunnel \
-    "${subscription_args[@]+"${subscription_args[@]}"}" \
-    --resource-group "$bastion_resource_group" \
-    --name "$bastion_name" \
-    --target-resource-id "$target_resource_id" \
-    --resource-port "$port_number" \
-    --port "$local_port" \
-    --only-show-errors \
-    >"$tunnel_log" 2>&1 &
-tunnel_pid=$!
-
-# Wait until Azure CLI owns the chosen port without opening an early connection.
-# Opening a probe connection can consume the first Bastion tunnel session.
-ready=false
-for _ in {1..120}; do
-    kill -0 "$tunnel_pid" 2>/dev/null || break
-    if ! python3 - "$local_port" <<'PY'; then
-import errno
-import socket
-import sys
-
-port = int(sys.argv[1])
-with socket.socket() as probe:
+def read_cache(path: Path) -> str | None:
     try:
-        probe.bind(("127.0.0.1", port))
-    except OSError as error:
-        raise SystemExit(0 if error.errno == errno.EADDRINUSE else 1) from error
-raise SystemExit(1)
-PY
-        sleep 0.25
-        continue
-    fi
-    ready=true
-    break
-done
+        content = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    if content.startswith("/subscriptions/") and "\n" not in content:
+        return content
+    return None
 
-if [[ $ready != true ]]; then
-    if [[ -s $tunnel_log ]]; then
-        tail -n 20 "$tunnel_log" >&2
-    fi
-    die "Azure Bastion tunnel did not become ready"
-fi
 
-# Keep this wrapper alive while nc carries the SSH byte stream. The EXIT trap
-# stops Azure CLI as soon as SSH or VS Code closes the connection.
-nc 127.0.0.1 "$local_port"
+def write_cache(path: Path, resource_id: str) -> None:
+    tmp_path: str | None = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        os.chmod(path.parent, 0o700)
+        fd, tmp_path = tempfile.mkstemp(prefix=".tmp.", dir=str(path.parent))
+        try:
+            handle = os.fdopen(fd, "w", encoding="utf-8")
+        except BaseException:
+            os.close(fd)
+            raise
+        with handle:
+            os.chmod(tmp_path, 0o600)
+            handle.write(f"{resource_id}\n")
+        os.replace(tmp_path, path)
+        tmp_path = None
+    except OSError:
+        # Cache persistence is an optimization; never fail an SSH connection over it.
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
+def delete_cache(path: Path) -> None:
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+def lookup_target_resource_id(
+    az_bin: str, env: dict[str, str], subscription: str, target_vm: str
+) -> str:
+    cmd = [az_bin, "resource", "list"]
+    if subscription:
+        cmd.extend(["--subscription", subscription])
+    cmd.extend(
+        [
+            "--name",
+            target_vm,
+            "--resource-type",
+            "Microsoft.Compute/virtualMachines",
+            "--query",
+            "[].id",
+            "--output",
+            "tsv",
+            "--only-show-errors",
+        ]
+    )
+    result = subprocess.run(
+        cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, env=env, check=False
+    )
+    if result.returncode != 0:
+        raise _ProxyError(f"could not look up target VM {target_vm}")
+
+    ids = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    if not ids:
+        raise _ProxyError(f"could not find target VM {target_vm}")
+    if len(ids) > 1:
+        raise _ProxyError(
+            f"more than one VM is named {target_vm} in the selected Azure subscription"
+        )
+    return ids[0]
+
+
+def allocate_loopback_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        return int(listener.getsockname()[1])
+
+
+def drain_stdin_nonblocking(stdin_fd: int, buffered: bytearray) -> bool:
+    """Read any available bytes from stdin into buffered; return True on EOF."""
+    while len(buffered) < RELAY_BUFFER_LIMIT:
+        try:
+            chunk = os.read(stdin_fd, RELAY_CHUNK_BYTES)
+        except BlockingIOError:
+            return False
+        except OSError:
+            return True
+        if not chunk:
+            return True
+        buffered.extend(chunk)
+    return False
+
+
+def stop_process(proc: subprocess.Popen[bytes] | None) -> None:
+    if proc is None:
+        return
+    if proc.poll() is None:
+        try:
+            proc.terminate()
+        except OSError:
+            pass
+        try:
+            proc.wait(timeout=STOP_GRACE_S)
+        except subprocess.TimeoutExpired:
+            try:
+                proc.kill()
+            except OSError:
+                pass
+            try:
+                proc.wait(timeout=STOP_GRACE_S)
+            except subprocess.TimeoutExpired:
+                pass
+
+
+def read_log_text(log_file: IO[bytes] | None) -> str:
+    if log_file is None:
+        return ""
+    try:
+        log_file.flush()
+        log_file.seek(0)
+        return log_file.read().decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def emit_log_tail(log_file: IO[bytes] | None) -> None:
+    text = read_log_text(log_file).strip()
+    if not text:
+        return
+    lines = text.splitlines()[-20:]
+    sys.stderr.write("\n".join(lines) + "\n")
+    sys.stderr.flush()
+
+
+def start_tunnel(
+    az_bin: str,
+    env: dict[str, str],
+    subscription: str,
+    bastion_rg: str,
+    bastion_name: str,
+    resource_id: str,
+    remote_port: int,
+    local_port: int,
+    stdin_fd: int,
+    buffered_stdin: bytearray,
+) -> tuple[subprocess.Popen[bytes], IO[bytes], bool, bool]:
+    # An unlinked temporary file captures startup errors without leaking temp dirs on SIGKILL.
+    tunnel_log = tempfile.TemporaryFile(mode="w+b")
+    cmd = [az_bin, "network", "bastion", "tunnel"]
+    if subscription:
+        cmd.extend(["--subscription", subscription])
+    cmd.extend(
+        [
+            "--resource-group",
+            bastion_rg,
+            "--name",
+            bastion_name,
+            "--target-resource-id",
+            resource_id,
+            "--resource-port",
+            str(remote_port),
+            "--port",
+            str(local_port),
+            "--only-show-errors",
+        ]
+    )
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        stdout=tunnel_log,
+        stderr=subprocess.STDOUT,
+        env=env,
+        close_fds=True,
+    )
+
+    # Wait until Azure CLI binds the port without connecting early, since a probe
+    # connection can consume the first Bastion tunnel session.
+    deadline = time.monotonic() + STARTUP_TIMEOUT_S
+    while time.monotonic() < deadline:
+        if drain_stdin_nonblocking(stdin_fd, buffered_stdin):
+            return proc, tunnel_log, False, True
+        if proc.poll() is not None:
+            return proc, tunnel_log, False, False
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            try:
+                probe.bind(("127.0.0.1", local_port))
+            except OSError as exc:
+                if exc.errno == errno.EADDRINUSE:
+                    return proc, tunnel_log, True, False
+                return proc, tunnel_log, False, False
+        time.sleep(STARTUP_POLL_S)
+
+    return proc, tunnel_log, False, False
+
+
+def wait_for_first_byte(
+    sock: socket.socket,
+    proc: subprocess.Popen[bytes],
+    stdin_fd: int,
+    buffered_stdin: bytearray,
+    timeout_s: float,
+) -> tuple[bytes, bool, bool]:
+    """Wait for the server banner before dropping stderr or discarding a cached VM ID.
+
+    Azure CLI's bastion extension binds the local port before validating the target
+    VM resource ID, and on token errors it leaves the accepted client socket open.
+    Waiting for the server's first bytes detects a stale cached ID while keeping
+    stdin buffered untouched for a transparent retry.
+    """
+    sock.setblocking(False)
+    sel = selectors.DefaultSelector()
+    try:
+        sel.register(sock, selectors.EVENT_READ, "sock")
+        if len(buffered_stdin) < RELAY_BUFFER_LIMIT:
+            sel.register(stdin_fd, selectors.EVENT_READ, "stdin")
+        deadline = time.monotonic() + timeout_s
+        while True:
+            if proc.poll() is not None:
+                return b"", True, False
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return b"", False, False
+            events = sel.select(min(remaining, 0.25))
+            for key, _mask in events:
+                if key.data == "stdin":
+                    if drain_stdin_nonblocking(stdin_fd, buffered_stdin):
+                        return b"", False, True
+                    if len(buffered_stdin) >= RELAY_BUFFER_LIMIT:
+                        try:
+                            sel.unregister(stdin_fd)
+                        except KeyError:
+                            pass
+                elif key.data == "sock":
+                    try:
+                        chunk = sock.recv(RELAY_CHUNK_BYTES)
+                    except BlockingIOError:
+                        continue
+                    except OSError:
+                        return b"", True, False
+                    if not chunk:
+                        return b"", True, False
+                    return chunk, False, False
+    finally:
+        sel.close()
+
+
+def release_stderr() -> None:
+    """Redirect fd 2 to /dev/null so OpenSSH ControlPersist never holds caller pipes open."""
+    sys.stderr.flush()
+    devnull_fd = os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(devnull_fd, 2)
+    finally:
+        os.close(devnull_fd)
+
+
+def relay(
+    sock: socket.socket, stdin_fd: int, stdout_fd: int, to_sock: bytearray, to_stdout: bytearray
+) -> None:
+    """Bidirectional non-blocking stdio-to-TCP relay with prompt exit on stdin EOF."""
+    sock.setblocking(False)
+    os.set_blocking(stdin_fd, False)
+    os.set_blocking(stdout_fd, False)
+
+    sel = selectors.DefaultSelector()
+    stdin_eof = False
+    sock_eof = False
+    eof_deadline: float | None = None
+
+    def update_interest() -> None:
+        for fd in (stdin_fd, stdout_fd, sock):
+            try:
+                sel.unregister(fd)
+            except KeyError:
+                pass
+        if not stdin_eof and len(to_sock) < RELAY_BUFFER_LIMIT:
+            sel.register(stdin_fd, selectors.EVENT_READ, "stdin")
+        if to_stdout:
+            sel.register(stdout_fd, selectors.EVENT_WRITE, "stdout")
+        sock_events = 0
+        if not sock_eof and len(to_stdout) < RELAY_BUFFER_LIMIT:
+            sock_events |= selectors.EVENT_READ
+        if to_sock:
+            sock_events |= selectors.EVENT_WRITE
+        if sock_events:
+            sel.register(sock, sock_events, "sock")
+
+    try:
+        while True:
+            if sock_eof and not to_stdout:
+                break
+            if stdin_eof and not to_sock:
+                if eof_deadline is None:
+                    try:
+                        sock.shutdown(socket.SHUT_WR)
+                    except OSError:
+                        pass
+                    eof_deadline = time.monotonic() + EOF_GRACE_S
+                if time.monotonic() >= eof_deadline:
+                    break
+
+            update_interest()
+            timeout = None if eof_deadline is None else max(0.0, eof_deadline - time.monotonic())
+            events = sel.select(timeout)
+            if not events and eof_deadline is not None and time.monotonic() >= eof_deadline:
+                break
+
+            for key, mask in events:
+                tag = key.data
+                if tag == "stdin" and (mask & selectors.EVENT_READ):
+                    try:
+                        chunk = os.read(stdin_fd, RELAY_CHUNK_BYTES)
+                    except BlockingIOError:
+                        continue
+                    except OSError:
+                        chunk = b""
+                    if not chunk:
+                        stdin_eof = True
+                    else:
+                        to_sock.extend(chunk)
+                elif tag == "stdout" and (mask & selectors.EVENT_WRITE):
+                    try:
+                        written = os.write(stdout_fd, to_stdout)
+                    except BlockingIOError:
+                        continue
+                    except OSError as exc:
+                        if exc.errno in (errno.EPIPE, errno.ECONNRESET, errno.EBADF):
+                            return
+                        raise
+                    del to_stdout[:written]
+                elif tag == "sock":
+                    if mask & selectors.EVENT_READ:
+                        try:
+                            chunk = sock.recv(RELAY_CHUNK_BYTES)
+                        except BlockingIOError:
+                            chunk = None
+                        except OSError:
+                            chunk = b""
+                        if chunk == b"":
+                            sock_eof = True
+                        elif chunk:
+                            to_stdout.extend(chunk)
+                    if mask & selectors.EVENT_WRITE and to_sock:
+                        try:
+                            written = sock.send(to_sock)
+                        except BlockingIOError:
+                            continue
+                        except OSError:
+                            return
+                        del to_sock[:written]
+    finally:
+        sel.close()
+
+
+def main(argv: list[str]) -> int:
+    program = Path(argv[0]).name if argv else "azure-bastion-proxy"
+    subscription, bastion_rg, bastion_name, target_vm, remote_port = parse_args(program, argv[1:])
+
+    def handle_signal(signum: int, _frame: object) -> None:
+        raise _SignalExit(signum)
+
+    for sig in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, handle_signal)
+
+    stdin_fd = 0
+    stdout_fd = 1
+    stdin_was_blocking = os.get_blocking(stdin_fd)
+    stdout_was_blocking = os.get_blocking(stdout_fd)
+
+    tunnel_proc: subprocess.Popen[bytes] | None = None
+    tunnel_log: IO[bytes] | None = None
+    sock: socket.socket | None = None
+
+    def close_tunnel() -> None:
+        nonlocal sock, tunnel_proc, tunnel_log
+        if sock is not None:
+            try:
+                sock.close()
+            except OSError:
+                pass
+            sock = None
+        stop_process(tunnel_proc)
+        tunnel_proc = None
+        if tunnel_log is not None:
+            try:
+                tunnel_log.close()
+            except OSError:
+                pass
+            tunnel_log = None
+
+    try:
+        env = build_env()
+        az_bin = resolve_az_bin(env)
+
+        cache_file = cache_path_for(env, subscription, target_vm) if subscription else None
+        target_resource_id = read_cache(cache_file) if cache_file is not None else None
+        used_cache = target_resource_id is not None
+
+        if target_resource_id is None:
+            target_resource_id = lookup_target_resource_id(az_bin, env, subscription, target_vm)
+            if cache_file is not None:
+                write_cache(cache_file, target_resource_id)
+
+        os.set_blocking(stdin_fd, False)
+        buffered_stdin = bytearray()
+        initial_to_stdout = bytearray()
+
+        def open_and_connect(resource_id: str) -> tuple[bool, bool]:
+            nonlocal tunnel_proc, tunnel_log, sock
+            local_port = allocate_loopback_port()
+            tunnel_proc, tunnel_log, ready, stdin_eof = start_tunnel(
+                az_bin,
+                env,
+                subscription,
+                bastion_rg,
+                bastion_name,
+                resource_id,
+                remote_port,
+                local_port,
+                stdin_fd,
+                buffered_stdin,
+            )
+            if stdin_eof:
+                return False, True
+            if not ready:
+                return False, False
+            try:
+                sock = socket.create_connection(
+                    ("127.0.0.1", local_port), timeout=CONNECT_TIMEOUT_S
+                )
+            except OSError:
+                return False, False
+            return True, False
+
+        connected, stdin_eof = open_and_connect(target_resource_id)
+        if stdin_eof:
+            return 0
+
+        if not connected:
+            log_text = read_log_text(tunnel_log)
+            if used_cache and cache_file is not None and not AUTH_ERROR_RE.search(log_text):
+                close_tunnel()
+                delete_cache(cache_file)
+                fresh_id = lookup_target_resource_id(az_bin, env, subscription, target_vm)
+                write_cache(cache_file, fresh_id)
+                if fresh_id != target_resource_id:
+                    target_resource_id = fresh_id
+                    connected, stdin_eof = open_and_connect(target_resource_id)
+                    if stdin_eof:
+                        return 0
+            if not connected:
+                emit_log_tail(tunnel_log)
+                raise _ProxyError("Azure Bastion tunnel did not become ready")
+
+        assert sock is not None and tunnel_proc is not None
+        if used_cache and cache_file is not None:
+            first_chunk, sock_failed, stdin_eof = wait_for_first_byte(
+                sock, tunnel_proc, stdin_fd, buffered_stdin, FIRST_BYTE_TIMEOUT_S
+            )
+            if stdin_eof:
+                return 0
+            if first_chunk:
+                initial_to_stdout.extend(first_chunk)
+            else:
+                fresh_id = lookup_target_resource_id(az_bin, env, subscription, target_vm)
+                write_cache(cache_file, fresh_id)
+                if fresh_id != target_resource_id:
+                    close_tunnel()
+                    target_resource_id = fresh_id
+                    connected, stdin_eof = open_and_connect(target_resource_id)
+                    if stdin_eof:
+                        return 0
+                    if not connected:
+                        emit_log_tail(tunnel_log)
+                        raise _ProxyError("Azure Bastion tunnel did not become ready")
+                elif sock_failed or tunnel_proc.poll() is not None:
+                    emit_log_tail(tunnel_log)
+                    raise _ProxyError("Azure Bastion tunnel closed before the server responded")
+
+        assert sock is not None
+        release_stderr()
+        relay(sock, stdin_fd, stdout_fd, buffered_stdin, initial_to_stdout)
+        return 0
+    except _SignalExit as exc:
+        return 128 + exc.signum
+    except _ProxyError as exc:
+        sys.stderr.write(f"{program}: {exc}\n")
+        sys.stderr.flush()
+        return 1
+    finally:
+        close_tunnel()
+        if os.isatty(stdin_fd):
+            os.set_blocking(stdin_fd, stdin_was_blocking)
+        if os.isatty(stdout_fd):
+            os.set_blocking(stdout_fd, stdout_was_blocking)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
