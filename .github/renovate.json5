@@ -32,23 +32,32 @@
             "dependencyDashboardApproval": true
         },
         {
-            "description": "Digests and lock files have no release timestamps, so a minimum age would hold them forever",
+            // Weekly lockfile refreshes carry no single releaseTimestamp in Renovate;
+            // exempt only lockFileMaintenance (never pinDigest or digest) so weekly
+            // lockfile PRs are not held indefinitely under internalChecksFilter: strict.
+            "description": "Allow weekly lockfile maintenance updates that carry no single release timestamp",
             "matchUpdateTypes": [
-                "pinDigest",
-                "digest",
                 "lockFileMaintenance"
             ],
             "minimumReleaseAge": null
         },
         {
-            "description": "GHCR images have no release timestamps either",
+            // Upstream Renovate issues renovatebot/renovate#39064, #38572, and #38656:
+            // OCI registries outside Docker Hub often lack release timestamps in Renovate's
+            // docker datasource. Inherit the 7-day minimumReleaseAge when a timestamp exists,
+            // proceed when it is missing instead of holding forever, and disable automerge
+            // so untimestamped updates require review.
+            "description": "Handle non-Docker-Hub OCI images without release timestamps while disabling automerge",
             "matchDatasources": [
                 "docker"
             ],
             "matchPackageNames": [
-                "/^ghcr\\.io\\//"
+                "/^ghcr\\.io\\//",
+                "/^quay\\.io\\//",
+                "/^registry\\.k8s\\.io\\//"
             ],
-            "minimumReleaseAge": null
+            "minimumReleaseAgeBehaviour": "timestamp-optional",
+            "automerge": false
         },
         {
             "description": "Move the tools that check a repository together",
