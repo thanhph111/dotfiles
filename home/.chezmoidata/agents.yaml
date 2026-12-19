@@ -5,9 +5,9 @@ agents:
   # model_provider stays local, so each machine chooses codex-lb or its own login by hand.
   codex:
     config:
-      approval_policy: never
-      sandbox_mode: danger-full-access
-      approvals_reviewer: user
+      approval_policy: on-request
+      sandbox_mode: workspace-write
+      approvals_reviewer: guardian_subagent
       service_tier: default
       model_providers:
         codex-lb:

@@ -115,14 +115,6 @@ The full standard lives in Scriptorium at `Notes/Career/Secret and variable gove
 
 {{- end }}
 
-{{- if eq .agent "codex" }}
-
-## Codex
-
-- Approval prompts are off and the sandbox is full access on my machines, so the confirmation rules above are the only guard. Apply them as written.
-
-{{- end }}
-
 {{- if eq .agent "claude" }}
 
 ## Claude Code
