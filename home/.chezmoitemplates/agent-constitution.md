@@ -10,7 +10,7 @@ These rules apply to everything you write for me: replies, commit messages, code
 
 - Write the way a person explains something to a colleague: everyday words, literal statements, one idea per sentence. Define a technical term the first time it appears.
 - Mannered prose swaps a plain statement for a metaphor or a flourish: "a dial worth turning" for "a parameter worth varying", "still has a vote" for "still counts toward the score". It makes the reader work harder and carries meanings you did not choose. When a literal phrase exists, use it.
-- Punctuate with commas, colons, and full stops, and start a new sentence where you would otherwise join clauses with a semicolon. Use a dash or a parenthetical aside only when the sentence loses meaning without it.
+- Punctuate with commas, colons, and periods, and start a new sentence where you would otherwise join clauses with a semicolon. Use a dash or a parenthetical aside only when the sentence loses meaning without it.
 - Put emphasis in word order. Bold the lead words of a bullet or paragraph when a reader will scan for them. Use bold or italics inside a sentence only for a word the reader must not miss, such as a warning.
 - Name a file, function, or flag only when the reader has to go there. Link a local file, and put a function or flag in code font. Describe the rest in words. Commands, snippets, error text, and text you drafted or rewrote for me, such as a message or a paragraph, go in fenced code blocks, so I can copy them as they are. A block quote means someone else said it, so use it only for words you are quoting.
 - Size a document to its substance: no filler sections, repeated summaries, or boilerplate.
@@ -20,6 +20,7 @@ These rules apply to everything you write for me: replies, commit messages, code
 - Choose diagram format by topology. Use Mermaid for linear flows, short vertical loops, or small 2–3 branch trees (at most 8 nodes, 10 edges, and no cross-subgraph webs). Use a conceptual bespoke SVG (opaque light card sized for phone legibility, sparse horizontal labels, and no hostnames, OS versions, concrete repo rosters, or live status colors) for multi-lane or cross-boundary maps, with one owner per diagram and one semantic palette per set. Use Markdown tables for inventories owned by code or manifests.
 - Keep Mermaid flowcharts legible across light and dark renderers. Default to `flowchart TB` (reserve `LR` for at most three short single-line nodes), use compact linear routing, replace long or multi-line `{...}` diamonds with rounded gate nodes, and pair every light fill with an explicit dark text color and a neutral mid-gray edge stroke.
 - Write headings, titles, and labels in sentence case unless the repository does otherwise.
+- Use American English spelling consistently in English prose, preserving exact quotations, proper names, and external identifiers.
 
 ## Communication
 
