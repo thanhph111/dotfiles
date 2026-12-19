@@ -57,7 +57,7 @@ Three things that are easy to get wrong:
 
 - **Switch on `$1`, not on a `usage_` variable.** Only declared args and flags are bound; the subcommand is a positional word.
 - **Handle the empty verb.** `usage` does not require a subcommand. Print a usage line and exit 2.
-- **Add the ShellCheck directive.** ShellCheck reports SC1008 for the usage shebang and then analyses nothing at all, silently. The `# shellcheck shell=bash` line is what makes the lint real.
+- **Add the ShellCheck directive.** ShellCheck reports SC1008 for the usage shebang and then analyzes nothing at all, silently. The `# shellcheck shell=bash` line is what makes the lint real.
 
 `usage` is a hard runtime dependency: without it the shebang fails and the command does not run. It is in every Homebrew manifest for that reason.
 
@@ -65,4 +65,4 @@ Per-OS rules live in [`home/dot_local/bin/.chezmoiignore`](../../home/dot_local/
 
 ## Validation
 
-`mise run lint` runs ShellCheck over these through a separate hook. The repo's main ShellCheck hook selects files by type, and nothing recognises the usage shebang as a shell script, so the `shellcheck-usage` hook selects them by path instead.
+`mise run lint` runs ShellCheck over these through a separate hook. The repo's main ShellCheck hook selects files by type, and nothing recognizes the usage shebang as a shell script, so the `shellcheck-usage` hook selects them by path instead.
