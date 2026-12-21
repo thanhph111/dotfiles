@@ -19,6 +19,13 @@
     "pre-commit": {
         "enabled": true
     },
+    "mise": {
+        // Grouped mise updates ("project check tools") already refresh mise.lock;
+        // disabling separate lockFileMaintenance avoids duplicate PRs.
+        "lockFileMaintenance": {
+            "enabled": false
+        }
+    },
     "packageRules": [
         {
             "description": "Raise k3s one minor version at a time, after checking that Flux supports it, as the k3s guide says",
