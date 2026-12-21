@@ -1,0 +1,70 @@
+name: Checks
+run-name: "${{ github.event_name == 'pull_request' && format('Checks for #{0}', github.event.pull_request.number) || format('Checks {0}', github.ref_name) }}"
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+  push:
+    branches: [chezmoi]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate PR title and commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+$'
+          if [[ -n "$PR_TITLE" ]] && [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            printf 'PR title must follow Conventional Commits, got: %s\n' "$PR_TITLE" >&2
+            exit 1
+          fi
+          while IFS= read -r subject; do
+            [[ -n "$subject" ]] || continue
+            if [[ "$subject" =~ ^Merge\  ]]; then
+              printf 'Merge commits are not allowed on linear history branches: %s\n' "$subject" >&2
+              exit 1
+            fi
+            if [[ ! "$subject" =~ $pattern ]]; then
+              printf 'Commit subject must follow Conventional Commits, got: %s\n' "$subject" >&2
+              exit 1
+            fi
+          done < <(git log --format=%s "${BASE_SHA}..${HEAD_SHA}")
+
+      - name: Install Zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends zsh
+
+      - name: Install project tools
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Run lint
+        run: mise run lint
+
+      - name: Scan Git history for secrets
+        run: mise x -- gitleaks git --redact --no-banner --log-level error .
