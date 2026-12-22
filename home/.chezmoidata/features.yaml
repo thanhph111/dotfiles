@@ -122,9 +122,6 @@ features:
         # Extra names that the API server's certificate covers, such as a
         # private name that people reach it by through WARP.
         tls_san: []
-    apps:
-      codex:
-        provider_base_url: https://codex-lb.thanhph111.com/backend-api/codex
 
   darwin:
     install:
@@ -140,8 +137,6 @@ features:
     apps:
       openclaw:
         enabled: true
-      codex:
-        provider_base_url: https://codex-lb.thanhph111.com/backend-api/codex
 
   windows:
     install:
@@ -170,6 +165,3 @@ features:
     input:
       natural_scroll:
         enabled: false
-    apps:
-      codex:
-        provider_base_url: https://codex-lb.thanhph111.com/backend-api/codex

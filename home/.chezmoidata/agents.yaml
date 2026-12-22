@@ -1,21 +1,13 @@
 agents:
   # Model choices, reasoning effort, and MCP connections stay local to each agent.
   # Preferences merged into ~/.codex/config.toml. Keys mirror the TOML layout.
-  # The codex-lb base URL is a per-machine feature: features.<os>.apps.codex.provider_base_url.
-  # model_provider stays local, so each machine chooses codex-lb or its own login by hand.
+  # Codex uses each machine's own OpenAI login; direct codex-lb routing is retired.
   codex:
     config:
       approval_policy: on-request
       sandbox_mode: workspace-write
       approvals_reviewer: guardian_subagent
       service_tier: default
-      model_providers:
-        codex-lb:
-          # Codex compares this case-sensitively with "OpenAI" to enable its backend routes (remote compaction and friends).
-          name: OpenAI
-          wire_api: responses
-          supports_websockets: true
-          requires_openai_auth: true
       features:
         multi_agent: true
         prevent_idle_sleep: true
@@ -59,12 +51,6 @@ agents:
         pyright-lsp@claude-plugins-official: true
         rust-analyzer-lsp@claude-plugins-official: true
         frontend-design@claude-plugins-official: true
-        codex@openai-codex: true
-      extraKnownMarketplaces:
-        openai-codex:
-          source:
-            source: github
-            repo: openai/codex-plugin-cc
 
   # Upstream skills are installed per machine via `npx skills` and kept current by topgrade.
   # Customized skills live under home/dot_agents/skills/ and record their last-reviewed

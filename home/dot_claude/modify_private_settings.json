@@ -17,6 +17,11 @@ indentation and sorted keys.
 {{- $current := dict -}}
 {{- if .chezmoi.stdin -}}{{- $current = .chezmoi.stdin | fromJson -}}{{- end -}}
 {{- $merged := mergeOverwrite (deepCopy $current) (deepCopy .agents.claude.settings) -}}
+{{- $merged = deleteValueAtPath "enabledPlugins.codex@openai-codex" $merged -}}
+{{- $merged = deleteValueAtPath "extraKnownMarketplaces.openai-codex" $merged -}}
+{{- if and (hasKey $merged "extraKnownMarketplaces") (kindIs "map" $merged.extraKnownMarketplaces) (eq (len $merged.extraKnownMarketplaces) 0) -}}
+{{-     $merged = deleteValueAtPath "extraKnownMarketplaces" $merged -}}
+{{- end -}}
 {{- if eq (toJson $current) (toJson $merged) -}}
 {{-     .chezmoi.stdin -}}
 {{- else -}}

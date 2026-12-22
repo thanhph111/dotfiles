@@ -66,8 +66,6 @@ cask "affinity"
 cask "aldente"
 # Agent orchestration platform
 cask "antigravity"
-# Terminal interface for Antigravity agents
-cask "antigravity-cli"
 # Temporary notes with calculations and extensible features
 cask "antinote"
 # Tool to customise input devices and automate computer systems
@@ -78,14 +76,8 @@ cask "blender"
 cask "chatgpt"
 # Anthropic's official Claude AI desktop app
 cask "claude"
-# Terminal-based AI coding assistant
-cask "claude-code"
 # Free app that makes your Internet safer
 cask "cloudflare-warp"
-# OpenAI's coding agent that runs in your terminal
-cask "codex"
-# Brings the power of Copilot coding agent directly to your terminal
-cask "copilot-cli"
 # Server and cloud storage browser
 cask "cyberduck"
 # Monospaced coding typeface with ligatures for programming operators

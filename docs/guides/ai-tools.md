@@ -4,14 +4,14 @@ This repo manages the hand-written config for Codex (the CLI and the ChatGPT des
 
 ## What is managed
 
-| Target                                                             | Source                                                         | How                                                                                     |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md` | `home/.chezmoitemplates/agent-constitution.md`                 | One shared working agreement, rendered once per agent with a short agent-specific tail. |
-| `~/.codex/config.toml`                                             | `agents.codex.config` in `home/.chezmoidata/agents.yaml`       | Managed keys merged into the existing file.                                             |
-| `~/.claude/settings.json`                                          | `agents.claude.settings` in the same file                      | Managed keys merged into the existing file.                                             |
-| `~/.agents/skills/*`                                               | `home/dot_agents/skills`                                       | Plain files. Codex reads this directory as its user skills.                             |
-| `~/.claude/skills/*`                                               | The same files, included from `home/dot_claude/skills`         | Claude Code does not read `~/.agents`, so each shared skill is rendered a second time.  |
-| Claude Code plugins                                                | `enabledPlugins` and `extraKnownMarketplaces` in `agents.yaml` | Declared only. Claude Code does not install from settings; see below.                   |
+| Target                                                             | Source                                                   | How                                                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md` | `home/.chezmoitemplates/agent-constitution.md`           | One shared working agreement, rendered once per agent with a short agent-specific tail. |
+| `~/.codex/config.toml`                                             | `agents.codex.config` in `home/.chezmoidata/agents.yaml` | Managed keys merged into the existing file.                                             |
+| `~/.claude/settings.json`                                          | `agents.claude.settings` in the same file                | Managed keys merged into the existing file.                                             |
+| `~/.agents/skills/*`                                               | `home/dot_agents/skills`                                 | Plain files. Codex reads this directory as its user skills.                             |
+| `~/.claude/skills/*`                                               | The same files, included from `home/dot_claude/skills`   | Claude Code does not read `~/.agents`, so each shared skill is rendered a second time.  |
+| Claude Code plugins                                                | `enabledPlugins` in `agents.yaml`                        | Declared only. Claude Code does not install from settings; see below.                   |
 
 Everything else under `~/.codex`, `~/.claude`, and `~/.gemini` is ignored: `auth.json`, `~/.claude.json`, `~/.gemini/config/config.json`, OAuth tokens, sessions, transcripts, plugin caches, memories, and the allow lists (`~/.codex/rules`, Codex project trust, Claude `permissions`). Claude's `permissions` and `autoMode` keys are never touched because they are machine-local and can hold work-specific text.
 
@@ -22,9 +22,7 @@ Everything else under `~/.codex`, `~/.claude`, and `~/.gemini` is ignored: `auth
 `enabledPlugins` tells Claude Code which plugins should be on, but it installs nothing by itself; it reports a declared plugin as not installed until you install it. Once per machine, after the first login:
 
 ```bash
-claude plugin marketplace add openai/codex-plugin-cc
 claude plugin install commit-commands@claude-plugins-official
-claude plugin install codex@openai-codex
 ```
 
 Repeat the install line for each plugin listed in `agents.yaml`. Codex plugins are toggled in the app; the toggles it writes to `config.toml` stay machine-local.
@@ -78,30 +76,6 @@ The two merged files are the only targets with app state in them. Before the fir
    ```
 
 If something is wrong, copy the `.bak` files back. A later `chezmoi status` showing `MM` on one of these files means a managed key changed on the machine, for example an approval policy switched in the app. Apply to restore the repo value, or edit `agents.yaml` to adopt the new one.
-
-## Codex provider
-
-`agents.yaml` declares the `codex-lb` provider but does not select it. Each machine chooses with a switch at the top of `~/.codex/config.toml`: a `model_provider` line and an `experimental_realtime_ws_base_url` line, commented out by default.
-
-- Uncomment both lines to route the machine through codex-lb, including Codex's realtime websocket.
-- Comment them out again to use the built-in OpenAI provider and the account Codex is logged in with.
-- Restart Codex after a change. For the desktop app, quit it fully, not just its window.
-
-An apply keeps whichever state the lines are in. A file without the switch at the top gets it on the next apply, which rewrites the file once as described in the merge rule. A new machine therefore starts on its own account.
-
-The provider's base URL comes from the machine's resolved features:
-
-```yaml
-features:
-  linux:
-    apps:
-      codex:
-        provider_base_url: https://codex-lb.thanhph111.com/backend-api/codex
-```
-
-Workstations reach the public URL through Cloudflare Access, which lets WARP-enrolled devices through without a service token. A machine that still needs the token can add `http_headers` under `[model_providers.codex-lb]` by hand; the merge keeps it.
-
-Service configuration and operation belong to [Codex LB in homelab-apps](https://github.com/thanhph111/homelab-apps/blob/main/apps/codex-lb/README.md).
 
 ## Change a preference
 

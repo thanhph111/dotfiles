@@ -6,56 +6,31 @@ Merge the Codex preferences from .chezmoidata/agents.yaml into
 Codex and the desktop app keep their own state in this file: project trust,
 plugin toggles, marketplaces, notices, skill toggles. Replacing the whole
 file would drop that state on every apply. This template reads the current
-file, overwrites only the managed keys, and writes everything else back
-unchanged. Removing a key from agents.yaml does not remove it from the
-machine.
+file, overwrites only the managed keys, strips retired codex-lb provider
+entries, and writes everything else back unchanged.
 
-When every managed key already holds its value and the provider switch sits
-at the top, the current file is returned byte for byte, so Codex's own
-formatting and additions never show up as drift. Anything else triggers a
-rewrite, and that rewrite comes out with the switch, then sorted keys and no
-comments.
-
-The codex-lb base URL can be overridden per machine, so it
-comes from the resolved features instead of agents.yaml.
-
-The template declares the codex-lb provider but never selects it. The file
-starts with a provider switch: model_provider and
-experimental_realtime_ws_base_url, each commented out unless the machine
-already sets it. Commenting or uncommenting them is a hand edit that an
-apply keeps.
+When every managed key already holds its value and no retired codex-lb
+entries or comments remain, the current file is returned byte for byte, so
+Codex's own formatting and additions never show up as drift. Anything else
+triggers a rewrite with sorted keys and no comments.
 
 Model choices, reasoning effort, and MCP connections stay local to Codex.
 */ -}}
-{{- $features := includeTemplate "resolved-features.json" . | fromJson -}}
-{{- $apps := get (get $features .chezmoi.os | default dict) "apps" | default dict -}}
-{{- $url := get (get $apps "codex" | default dict) "provider_base_url" | default "" -}}
-{{- if not $url -}}
-{{-     fail (printf "features.%s.apps.codex.provider_base_url is not set" .chezmoi.os) -}}
+{{- $current := dict -}}
+{{- if .chezmoi.stdin -}}{{- $current = .chezmoi.stdin | fromToml -}}{{- end -}}
+{{- $merged := mergeOverwrite (deepCopy $current) (deepCopy .agents.codex.config) -}}
+{{- $merged = deleteValueAtPath "model_providers.codex-lb" $merged -}}
+{{- if and (hasKey $merged "model_providers") (kindIs "map" $merged.model_providers) (eq (len $merged.model_providers) 0) -}}
+{{-     $merged = deleteValueAtPath "model_providers" $merged -}}
 {{- end -}}
-{{- $current := .chezmoi.stdin | fromToml -}}
-{{- $managed := deepCopy .agents.codex.config -}}
-{{- $managed = setValueAtPath "model_providers.codex-lb.base_url" $url $managed -}}
-{{- $merged := mergeOverwrite (deepCopy $current) $managed -}}
-{{- $provider := printf "# model_provider = %s" (toJson "codex-lb") -}}
-{{- if hasKey $current "model_provider" -}}
-{{-     $provider = printf "model_provider = %s" (toJson $current.model_provider) -}}
+{{- if eq (get $merged "model_provider" | default "") "codex-lb" -}}
+{{-     $merged = deleteValueAtPath "model_provider" $merged -}}
 {{- end -}}
-{{- $realtime := printf "# experimental_realtime_ws_base_url = %s" (toJson $url) -}}
-{{- if hasKey $current "experimental_realtime_ws_base_url" -}}
-{{-     $realtime = printf "experimental_realtime_ws_base_url = %s" (toJson $current.experimental_realtime_ws_base_url) -}}
+{{- if contains "codex-lb" (get $merged "experimental_realtime_ws_base_url" | default "") -}}
+{{-     $merged = deleteValueAtPath "experimental_realtime_ws_base_url" $merged -}}
 {{- end -}}
-{{- $switch := list
-      "# Codex provider: uncomment both lines below to route Codex through codex-lb."
-      "# Comment them out again to use this machine's ChatGPT login. Restart Codex after a change."
-      $provider
-      $realtime
-      "" "" | join "\n" -}}
-{{- if and (eq (toJson $current) (toJson $merged)) (hasPrefix $switch .chezmoi.stdin) -}}
+{{- if and (eq (toJson $current) (toJson $merged)) (not (contains "# Codex provider: uncomment both lines below to route Codex through codex-lb." .chezmoi.stdin)) -}}
 {{-     .chezmoi.stdin -}}
 {{- else -}}
-{{-     $body := deleteValueAtPath "model_provider" $merged -}}
-{{-     $body = deleteValueAtPath "experimental_realtime_ws_base_url" $body -}}
-{{-     $switch -}}
-{{-     toToml $body -}}
+{{-     toToml $merged -}}
 {{- end -}}
