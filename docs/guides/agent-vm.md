@@ -65,7 +65,7 @@ ssh -T git@github.com
 ### 3. Sign in
 
 ```bash
-gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web
+gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --scopes read:packages --web
 claude auth login
 codex login --device-auth
 agy login --no-browser
@@ -233,7 +233,7 @@ Nothing here is in the repo. A rebuilt machine needs it again.
 | Installed Claude plugins                      | `~/.claude/plugins`                    |
 | Settings for the `homelab` command            | `~/.config/homelab/config`             |
 
-The `homelab` command only starts a task in the private infrastructure repository. Clone that repository first, then run `mise trust` and `mise run homelab init` in it. That writes the settings file, which holds the path of the checkout and the name of the environment.
+The `homelab` command only starts a task in the private infrastructure repository. Clone that repository first, then run `mise trust` and `mise run homelab init --entry guest` in it. The guest entry is read-only and needs no login. That writes the settings file, which holds the path of the checkout and the name of the environment.
 
 ## Rebuild
 

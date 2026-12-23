@@ -26,7 +26,8 @@ yq = "4.55.1"
 
 # Compilers, linkers, git, and ssh come from Debian, so a build never mixes two
 # toolchains. Codex runs commands inside bubblewrap. An SSH client sends its own
-# locale and the image has only C.UTF-8, so every locale is installed.
+# locale and the image has only C.UTF-8, so every locale is installed. Zsh is only
+# for this repo's lint, which checks the syntax of the Zsh files.
 [bootstrap.packages]
 "apt:bubblewrap" = "latest"
 "apt:build-essential" = "latest"
@@ -37,6 +38,7 @@ yq = "4.55.1"
 "apt:openssh-client" = "latest"
 "apt:pkg-config" = "latest"
 "apt:python3" = "latest"
+"apt:zsh" = "latest"
 
 [bootstrap.directories]
 "~/Documents/Projects/Personal" = {}
