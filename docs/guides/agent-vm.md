@@ -159,7 +159,7 @@ Restart one service:
 mise run restart-agents codex-remote-control
 ```
 
-The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress. A Claude folder can take about three minutes to come back, because Claude refuses to serve it until it has noticed that the old service is gone.
+The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress. A Claude folder with an open session can take about three minutes to come back, because Claude refuses to serve it until it has noticed that the old service is gone.
 
 ## Change a version
 
