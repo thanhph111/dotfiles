@@ -12,9 +12,11 @@ Type=simple
 WorkingDirectory=%h/Documents/Projects
 # This folder is not a Git repository, so sessions here cannot have worktrees.
 # They share the folder.
+# Without --no-create-session-in-dir, every start opens an empty session with a random
+# name, which fills the app and holds about 100 MB.
 # `global` is mise's link to the version that config.toml declares. A shim here
 # would fix every tool version for the commands that the agent runs.
-ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn same-dir
+ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn same-dir --no-create-session-in-dir
 # The server ends itself after a long network outage, so restart on any exit.
 Restart=always
 RestartSec=30

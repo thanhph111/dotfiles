@@ -119,7 +119,7 @@ Then add it:
 mise run add-project ~/Documents/Projects/Personal/<project>
 ```
 
-The project now has its own entry in the Claude app. It must be a Git repository, because each new phone session there gets its own worktree. The session that Claude opens at the start works in the project folder itself. Sessions in the `~/Documents/Projects` entry have no worktrees and share the files.
+The project now has its own entry in the Claude app. It must be a Git repository, because each new phone session there gets its own worktree. It starts with no session: open one there when you need it. Sessions in the `~/Documents/Projects` entry have no worktrees and share the files.
 
 The task trusts the project for Claude and for mise without asking, and installs the project's mise tools. The trust also covers the project's worktrees. Running the task again is safe.
 
@@ -159,7 +159,7 @@ Restart one service:
 mise run restart-agents codex-remote-control
 ```
 
-The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress.
+The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress. A Claude folder can take about three minutes to come back, because Claude refuses to serve it until it has noticed that the old service is gone.
 
 ## Change a version
 
