@@ -12,11 +12,14 @@ Type=simple
 WorkingDirectory=%h/Documents/Projects
 # This folder is not a Git repository, so sessions here cannot have worktrees.
 # They share the folder.
-# Without --no-create-session-in-dir, every start opens an empty session with a random
-# name, which fills the app and holds about 100 MB.
+# Claude opens one session at each start, and it has to stay. Claude saves its
+# environment only when it opens that session. With --no-create-session-in-dir
+# every start is a new environment, so the conversations that were open on the
+# phone never reconnect (anthropics/claude-code#96346). The session takes about
+# 50 MB.
 # `global` is mise's link to the version that config.toml declares. A shim here
 # would fix every tool version for the commands that the agent runs.
-ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn same-dir --no-create-session-in-dir
+ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn same-dir
 # The server ends itself after a long network outage, so restart on any exit.
 Restart=always
 RestartSec=30

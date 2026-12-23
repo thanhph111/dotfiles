@@ -10,12 +10,12 @@ Type=simple
 # `systemd-escape`. Claude serves only the folder it starts in, and it never
 # saves trust for the home folder itself.
 WorkingDirectory=%h/%I
-# Each new session gets its own worktree.
-# Without --no-create-session-in-dir, every start opens an empty session with a random
-# name, which fills the app and holds about 100 MB.
+# Each new session gets its own worktree. The one that Claude opens at the start
+# stays in the project folder. claude-remote-control.service says why it has to
+# stay.
 # `global` is mise's link to the version that config.toml declares. A shim here
 # would fix every tool version for the commands that the agent runs.
-ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn worktree --no-create-session-in-dir
+ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn worktree
 # The server ends itself after a long network outage, so restart on any exit.
 Restart=always
 RestartSec=30
