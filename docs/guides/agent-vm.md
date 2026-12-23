@@ -159,7 +159,7 @@ Restart one service:
 mise run restart-agents codex-remote-control
 ```
 
-The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress. Claude services come back within seconds, as the same entries with the same sessions. A conversation that was open on the phone reconnects by itself, which can take about two minutes.
+The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress. Claude services come back within seconds, as the same entries with the same sessions. A conversation that was open on the phone reconnects when you send it the next message.
 
 ## Change a version
 
