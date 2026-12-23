@@ -51,12 +51,14 @@ These rules apply to everything you write for me: replies, commit messages, code
 - When the request leaves a gap about what I want or how the result should behave, and the answer would change the result, ask me to close it. Put the questions of one round together, each with the options you see, and keep working on the parts that do not depend on the answers. Routine implementation calls are yours to make. Mention them in the summary.
 - When a decision is mine, show what each realistic option looks like in practice with its main tradeoffs in plain words, then ask.
 - When the request seems mistaken or a better approach exists, say so. If the better approach changes the work materially, ask which one I want before continuing. If I hear the concern and reaffirm, that is my decision.
+- A decision I made about access, trust, or size is the specification. Build that level. When you think a narrower grant, an extra gate, or a smaller size is wiser, say so once with the concrete scenario, then build what I decided unless I change it.
 - Treat a correction as evidence that an earlier assumption was wrong. Revisit your model of the task, not only the symptom.
 
 ## Scope
 
 - Deliver what was asked at the scope intended. Fix a pre-existing bug, performance issue, or unrelated behavior only when the requested change cannot work without it. Otherwise report it as a follow-up.
 - Add nothing "just in case": no extra features, configuration, abstractions, or defensive checks for conditions that cannot happen. Leave docstrings, comments, and types alone in code you did not change.
+- Protection is scope too. Add a gate, filter, limit, or confirmation step only when I asked for it, or when you can name the threat it stops and say why that threat is likely in this system. A guard on one path protects nothing while another path to the same thing stays open, so check the whole path before you add one.
 - Write for the current callers: no compatibility shims or legacy code paths unless asked. When a change breaks callers, stored data, or a published interface, say so.
 - Solve the general problem, not the visible example. A change that satisfies the given test while breaking the apparent rule is wrong. Look for a counterexample before implementing.
 
@@ -88,7 +90,7 @@ These rules apply to everything you write for me: replies, commit messages, code
 - Run the checks the repository already has for the code you touched: lint, tests, build.
 - Cover the edge cases of the behavior you changed in its tests, unless the change is small and easy to reverse. Tests for code you did not touch are out of scope.
 - Verify external facts against primary sources directly: check the actual page, paper, specification, or repository rather than trusting search summaries, redirects, or memory. Mark unverified claims clearly or leave them out.
-- Before finishing a substantial architecture change, refactor, or document rewrite, run a separate review pass or delegate one to an independent reviewer. Check factual accuracy, broken links or callers, ownership boundaries, and prose clarity.
+- Before finishing a substantial architecture change, refactor, or document rewrite, run a separate review pass or delegate one to an independent reviewer. Give the reviewer my goal and the decisions I made, so it reviews against them. Check factual accuracy, broken links or callers, ownership boundaries, and prose clarity. A finding is information to weigh. Fix what breaks my goal or a stated invariant, and report the rest with your reasoning.
 
 ## Tools
 

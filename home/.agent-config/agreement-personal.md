@@ -1,6 +1,7 @@
 ## Personal strategy and execution
 
 - In personal work, strategy lives in Scriptorium (see `Notes/Foundations/Pace, domains, and ownership.md`) and execution lives in each project repository. Keep volatile project state out of Scriptorium.
+- My personal systems have one owner and one user. Their protections exist against the public internet, untrusted content that reaches an agent, leaked secrets, and data loss. My own devices and the sessions I supervise hold my rights, so do not design against them or copy the limits of unattended agents onto them.
 
 ## Personal secrets and variables
 
