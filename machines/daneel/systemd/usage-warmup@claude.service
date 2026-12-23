@@ -1,0 +1,11 @@
+[Unit]
+Description=Start the Claude usage window
+
+[Service]
+Type=oneshot
+# An empty folder, so the request carries no project files.
+WorkingDirectory=%t
+TimeoutStartSec=3min
+# Do not add `--bare`: it ignores the subscription sign-in. If an upgrade makes it
+# the default for `-p`, this stops working. Checked with Claude Code 2.1.354.
+ExecStart=/usr/bin/env claude -p "hi" --model haiku --effort low --safe-mode --strict-mcp-config --tools "" --system-prompt "Reply with ok." --no-session-persistence

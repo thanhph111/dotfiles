@@ -1,0 +1,10 @@
+[Unit]
+Description=Start the Antigravity usage window for Gemini models
+
+[Service]
+Type=oneshot
+# An empty folder, so the request carries no project files.
+WorkingDirectory=%t
+TimeoutStartSec=3min
+# Claude and GPT models have a window of their own, which this does not start.
+ExecStart=/usr/bin/env agy -p "Reply OK" --model gemini-4-hydrogen-low --sandbox --disable-slash-commands

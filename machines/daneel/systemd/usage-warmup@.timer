@@ -1,0 +1,17 @@
+[Unit]
+Description=Start the %i usage window before work
+
+[Timer]
+# A five-hour window starts at the first request, so one at 06:01 resets at about
+# 11:00, 16:00, and 21:00. A request in a window that is already open does not
+# move the reset. That makes the second time safe: it covers a first request that
+# failed and a window left over from the night. It must stay before 08:00, or the
+# day gains no window.
+OnCalendar=*-*-* 06:01 Asia/Ho_Chi_Minh
+OnCalendar=*-*-* 07:31 Asia/Ho_Chi_Minh
+AccuracySec=1s
+# Without `Persistent`, a missed time is skipped. A late request would start the
+# window at the wrong hour.
+
+[Install]
+WantedBy=timers.target

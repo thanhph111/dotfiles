@@ -166,6 +166,29 @@ When the machine runs out of memory, the kernel kills one process, usually a lar
 
 Do not run `codex remote-control start`, `agy remote-control start`, or `agy remote-control stop`. Each of them manages a server of its own outside this declaration. If someone did, apply again and restart the agents.
 
+## Start the usage windows before work
+
+Each subscription has a five-hour usage window that starts at the first request. Early every morning, a timer for each vendor sends one tiny request, so the resets fall inside the working day. This adds nothing to the weekly limits. The times are in [`usage-warmup@.timer`](../../machines/daneel/systemd/usage-warmup@.timer), and each vendor's request is in its own service beside it.
+
+See when they run next, and what failed:
+
+```bash
+systemctl --user list-timers 'usage-warmup@*'
+systemctl --user list-units --failed 'usage-warmup@*'
+```
+
+A request that succeeds does not prove that a window started. Test after an upgrade, when the old window has ended: send one request, then read the usage twice, 15 minutes apart. A window that started has a reset time that stays the same.
+
+```bash
+systemctl --user start usage-warmup@codex.service
+```
+
+To turn one vendor off, delete its timer's name from the `final` hook in `config.toml`, then run:
+
+```bash
+systemctl --user disable --now usage-warmup@codex.timer
+```
+
 ## Restart the agents
 
 Restart every agent service, including the ones for Claude projects:

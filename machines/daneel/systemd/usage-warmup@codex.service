@@ -1,0 +1,9 @@
+[Unit]
+Description=Start the Codex usage window
+
+[Service]
+Type=oneshot
+# An empty folder, so the request carries no project files.
+WorkingDirectory=%t
+TimeoutStartSec=3min
+ExecStart=/usr/bin/env codex exec --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules -s read-only -m gpt-6-luna -c model_reasoning_effort=low "Reply OK"

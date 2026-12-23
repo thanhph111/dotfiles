@@ -81,6 +81,10 @@ yq = "4.55.1"
 "~/.config/systemd/user/claude-remote-control.service" = { source = "systemd/claude-remote-control.service", mode = "copy" }
 "~/.config/systemd/user/claude-remote-control@.service" = { source = "systemd/claude-remote-control@.service", mode = "copy" }
 "~/.config/systemd/user/codex-remote-control.service" = { source = "systemd/codex-remote-control.service", mode = "copy" }
+"~/.config/systemd/user/usage-warmup@.timer" = { source = "systemd/usage-warmup@.timer", mode = "copy" }
+"~/.config/systemd/user/usage-warmup@antigravity.service" = { source = "systemd/usage-warmup@antigravity.service", mode = "copy" }
+"~/.config/systemd/user/usage-warmup@claude.service" = { source = "systemd/usage-warmup@claude.service", mode = "copy" }
+"~/.config/systemd/user/usage-warmup@codex.service" = { source = "systemd/usage-warmup@codex.service", mode = "copy" }
 
 # This runs before anything changes. The `locked` settings would also stop
 # `mise x` from running another version of a tool in this file.
@@ -111,7 +115,8 @@ run = '''
 /usr/bin/python3 ~/.config/mise/agents/claude-trust-folder.py "$HOME/Documents/Projects"
 systemctl --user daemon-reload
 systemctl --user enable --now --no-block \
-    codex-remote-control.service antigravity-cli-daemon.service claude-remote-control.service
+    codex-remote-control.service antigravity-cli-daemon.service claude-remote-control.service \
+    usage-warmup@antigravity.timer usage-warmup@claude.timer usage-warmup@codex.timer
 '''
 
 [tasks.restart-agents]
