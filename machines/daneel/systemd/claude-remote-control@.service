@@ -15,7 +15,7 @@ WorkingDirectory=%h/%I
 # stay.
 # `global` is mise's link to the version that config.toml declares. A shim here
 # would fix every tool version for the commands that the agent runs.
-ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn worktree
+ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn worktree --permission-mode bypassPermissions
 # The server ends itself after a long network outage, so restart on any exit.
 Restart=always
 RestartSec=30
