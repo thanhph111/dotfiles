@@ -1,0 +1,8 @@
+#!/bin/sh
+# Every `agy` command on this machine goes through this file, except the remote
+# control service. Without a keyring, agy 1.6.2 looks for its sign-in under an old
+# file name and reports that it is signed out. Over SSH it reads the file that
+# `agy login` writes, so this makes every run look like one. After an upgrade, delete
+# this file if the program itself passes `login --status` with SSH_CONNECTION unset.
+export SSH_CONNECTION="${SSH_CONNECTION:-1}"
+exec "$HOME/.local/share/mise/installs/agy/global/agy" "$@"

@@ -74,6 +74,7 @@ yq = "4.55.1"
 "~/.gitconfig" = { content = "# Settings for this machine only.\n", create_if_missing = true }
 
 "~/.config/ripgrep/config" = { source = "../../home/dot_config/ripgrep/config", mode = "copy" }
+"~/.local/bin/agy" = { source = "agents/agy", mode = "copy", permissions = "0755" }
 "~/.local/bin/homelab" = { source = "../../home/dot_local/bin/executable_homelab", mode = "copy", permissions = "0755" }
 
 "~/.config/systemd/user/antigravity-cli-daemon.service" = { source = "systemd/antigravity-cli-daemon.service", mode = "copy" }

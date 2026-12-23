@@ -200,7 +200,7 @@ readlink "/proc/$(systemctl --user show -P MainPID codex-remote-control)/exe"
 
 The older version stays on disk. `mise prune --yes` removes versions that nothing asks for.
 
-The agents' own updaters are off. After an upgrade, read the comments in the [service files](../../machines/daneel/systemd): two of the commands are hidden from the vendors' help and can change without notice.
+The agents' own updaters are off. After an upgrade, read the comments in the [service files](../../machines/daneel/systemd) and in [`agents/agy`](../../machines/daneel/agents/agy): they rely on behavior that the vendors do not document and can change without notice.
 
 ## Upgrade mise
 
