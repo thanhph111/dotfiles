@@ -4,4 +4,4 @@
 - For a one-off need, use `sudo apt install` or `mise x <tool>@<version>`. Those disappear when the machine is rebuilt.
 - Applying does not restart agents. Use `mise run restart-agents`, and never restart the agent you are running in with `systemctl`.
 - In a project of mine that was just cloned, run `mise trust` and `mise install` first. If its mise settings have an `[env]` section, for example, every mise tool such as `rg` or `node` fails there until you do.
-- Clone my projects into `~/Documents/Projects/Personal` or `~/Documents/Projects/Work`. When I ask you to add a project, run `mise run add-project <folder>` on the clone. It does the mise step above, trusts the project for Claude, and gives it its own entry in the Claude app.
+- Clone my projects into `~/Documents/Projects/Personal` or `~/Documents/Projects/Work`. The Claude app's entry for `~/Documents/Projects` reaches all of them. Run `mise run add-project <folder>` only when I ask for a project's own entry in the app, because each entry keeps an empty session open.

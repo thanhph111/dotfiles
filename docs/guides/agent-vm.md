@@ -105,32 +105,20 @@ jq -r '.enabledPlugins | keys[]' ~/.claude/settings.json | xargs -n 1 claude plu
 
 They do not update by themselves here, because the update switch covers plugins too. Use `claude plugin update <plugin>`. The two language server plugins stay idle until `pyright-langserver` or `rust-analyzer` is on `PATH`, for example from a project's own mise tools.
 
-### 4. Add your projects
+### 4. Clone your projects
 
-Projects live in `~/Documents/Projects`, under `Personal` or `Work`. Claude serves one folder per service, and the service for `~/Documents/Projects` itself is always on. Its entry in the Claude app is where you add a project from the phone: open a session there, and ask it to clone the repository and add it.
+Projects live in `~/Documents/Projects`, under `Personal` or `Work`. Claude serves one folder per service, and the service for `~/Documents/Projects` is always on. Its entry in the Claude app reaches every project, so that one entry is enough for most work. From the phone, open a session there and ask it to clone a repository or to work in one.
 
-Start with this repo, which is already in place:
-
-```bash
-mise run add-project ~/Documents/Projects/Personal/dotfiles
-```
-
-Clone any other project over SSH first, then add it the same way:
+Over SSH, clone a project yourself and let mise set it up. This repo is already in place and needs only the second command:
 
 ```bash
 git clone git@github.com:<owner>/<project>.git ~/Documents/Projects/Personal/<project>
-mise run add-project ~/Documents/Projects/Personal/<project>
+cd ~/Documents/Projects/Personal/<project> && mise trust && mise install
 ```
 
-The project now has its own entry in the Claude app. It must be a Git repository, because each new phone session there gets its own worktree. Every entry also holds one session that Claude opens when its service starts, in the folder itself. If you archive it, Claude opens a new one at the next start. Sessions in the `~/Documents/Projects` entry have no worktrees and share the files.
+Install the project's Git hooks with its own setup task, which is `mise run setup` in this repo.
 
-The task trusts the project for Claude and for mise without asking, and installs the project's mise tools. The trust also covers the project's worktrees. Running the task again is safe.
-
-Adding a project does not install its Git hooks. Run the project's own setup task for that, which is `mise run setup` in this repo.
-
-The added projects are recorded only on this machine, so their names stay out of this public repo.
-
-The `homelab` command only starts a task in the private infrastructure repository. After you add that repository, run this in it once:
+The `homelab` command only starts a task in the private infrastructure repository. After you clone that repository, run this in it once:
 
 ```bash
 mise run homelab init --entry guest
@@ -138,9 +126,29 @@ mise run homelab init --entry guest
 
 The guest entry is read-only and needs no login. The command writes a settings file with the path of the checkout and the name of the environment.
 
+#### Give a project its own entry
+
+A project can also have its own entry in the Claude app. Sessions there start in the project's folder, load the project's own Claude settings, and get a worktree each, so several can change files at once. Sessions in the `~/Documents/Projects` entry have no worktrees and share the files.
+
+Do this only for a project where you often start sessions. Every entry holds one empty session that Claude opens when its service starts. It takes about 50 MB and shows in the app's session list. If you archive or delete it, Claude opens a new one at the next start.
+
+```bash
+mise run add-project ~/Documents/Projects/Personal/<project>
+```
+
+The project must be a Git repository. The task trusts it for Claude and for mise without asking, and installs its mise tools. The trust also covers the project's worktrees. Running the task again is safe.
+
+Turn the entry off again with this command. The clone and the trust stay, so `add-project` brings it back in seconds:
+
+```bash
+systemctl --user disable --now "$(systemd-escape --template=claude-remote-control@.service 'Documents/Projects/Personal/<project>')"
+```
+
+These entries are recorded only on this machine, so the projects' names stay out of this public repo.
+
 ### 5. Test a cold reboot
 
-Run `sudo reboot` and do not log in. Check from the phone that Codex, Antigravity, the Claude projects folder, and every added project come back, and start a session in each.
+Run `sudo reboot` and do not log in. Check from the phone that Codex, Antigravity, the Claude projects folder, and every project with its own entry come back, and start a session in each.
 
 ## Check the services
 
@@ -221,11 +229,7 @@ Deleting an entry from `config.toml` leaves its result on the machine, and `stat
 | A skill           | Delete its folder from the repo, from `~/.agents/skills`, and from `~/.claude/skills`.              |
 | A service         | Run `systemctl --user disable --now <unit>`, then remove its file and its name in the `final` hook. |
 
-A project is not in `config.toml`. Turn off its service, then delete its folder:
-
-```bash
-systemctl --user disable --now "$(systemd-escape --template=claude-remote-control@.service 'Documents/Projects/Personal/<project>')"
-```
+A project is not in `config.toml`. If it has [its own entry](#give-a-project-its-own-entry), turn that off, then delete its folder.
 
 A list in a settings file, such as `permissions.ask`, is replaced as a whole. Keys that the declaration does not name, such as `permissions.allow`, stay as the agent wrote them.
 
@@ -248,7 +252,7 @@ Nothing here is in the repo. A rebuilt machine needs it again.
 
 ## Rebuild
 
-Push unfinished work from every project first. On the new machine, repeat the first run, add each project again, and delete the old machine's key from GitHub.
+Push unfinished work from every project first. On the new machine, repeat the first run, clone each project again, and delete the old machine's key from GitHub.
 
 ## Work repositories
 

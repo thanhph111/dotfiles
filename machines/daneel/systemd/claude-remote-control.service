@@ -6,8 +6,8 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-# This entry is always in the Claude app, so a phone session can clone a new
-# project and add it. Each added project gets its own service from the template
+# This entry is always in the Claude app and reaches every project. A project
+# that needs its own entry gets a service from the template
 # claude-remote-control@.service.
 WorkingDirectory=%h/Documents/Projects
 # This folder is not a Git repository, so sessions here cannot have worktrees.
