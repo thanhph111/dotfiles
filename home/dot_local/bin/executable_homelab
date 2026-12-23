@@ -15,4 +15,7 @@ if [[ -z "${HOMELAB_INFRA_DIR:-}" || ! -d "$HOMELAB_INFRA_DIR" ]]; then
 fi
 
 export HOMELAB_CALLER_PWD="$PWD"
-exec mise -C "$HOMELAB_INFRA_DIR" run --quiet homelab -- "$@"
+if [[ $# -eq 0 ]]; then
+    set -- --help
+fi
+exec mise -C "$HOMELAB_INFRA_DIR" run --quiet homelab "$@"

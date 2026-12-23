@@ -1,9 +1,10 @@
 #compdef homelab
 
 # Thin public-safe Zsh completion for the unified `homelab` CLI.
-# Delegates completion candidates to `$HOMELAB_INFRA_DIR/.mise/lib/homelab-complete.sh`
-# directly (avoiding `mise` startup latency and keeping private tenant names out
-# of public dotfiles).
+# Delegates directly to `usage complete-word` against the declarative `# [USAGE]`
+# spec in `$HOMELAB_INFRA_DIR/.mise/tasks/homelab`, matching the exact renderer
+# produced by `usage generate completion-init zsh` while keeping private tenant
+# names out of public dotfiles.
 
 _homelab() {
     local infra_dir="${HOMELAB_INFRA_DIR:-}"
@@ -14,27 +15,43 @@ _homelab() {
         infra_dir="${infra_dir/#\~/$HOME}"
     fi
 
-    local completer="$infra_dir/.mise/lib/homelab-complete.sh"
-    if [[ -z "$infra_dir" || ! -r "$completer" ]]; then
-        return 1
-    fi
-
-    local -a raw entries
-    raw=("${(@f)$(bash "$completer" "$((CURRENT - 1))" "${words[@]:1}" 2>/dev/null)}")
-    (( ${#raw[@]} == 0 )) && return 1
-
-    if [[ "${raw[1]}" == "__files__" ]]; then
+    local spec="$infra_dir/.mise/tasks/homelab"
+    if [[ -z "$infra_dir" || ! -r "$spec" ]] || (( ! ${+commands[usage]} )); then
         _files
         return
     fi
 
-    local line
-    for line in "${raw[@]}"; do
-        [[ -n "$line" ]] && entries+=("$line")
-    done
-    (( ${#entries[@]} == 0 )) && return 1
+    emulate -L zsh
+    local -a values=() descs=() inserts=()
+    local needs_menu=0 line
+    while IFS= read -r line; do
+        [[ -z "$line" ]] && continue
+        local -a parts=("${(@ps:\t:)line}")
+        values+=("${parts[1]}")
+        descs+=("${parts[2]}")
+        inserts+=("${parts[3]}")
+        [[ "${parts[3]}" == "'"* ]] && needs_menu=1
+    done < <(command usage complete-word --shell zsh -f "$spec" --cword=$((CURRENT - 1)) -- "${(Q)words[@]}" 2>/dev/null)
 
-    _describe -t homelab 'homelab' entries
+    (( needs_menu )) && compstate[insert]=menu
+    if (( ${#inserts[@]} )); then
+        local -a display=()
+        local i max=0 v pad
+        for v in "${values[@]}"; do
+            (( ${#v} > max )) && max=${#v}
+        done
+        for (( i = 1; i <= ${#values[@]}; i++ )); do
+            if [[ -n "${descs[i]}" ]]; then
+                pad=$(( max - ${#values[i]} ))
+                display+=("${values[i]}${(l:pad:: :)}  -- ${descs[i]}")
+            else
+                display+=("${values[i]}")
+            fi
+        done
+        compadd -l -d display -U -Q -S '' -a inserts
+        return 0
+    fi
+    return 1
 }
 
 _homelab "$@"
