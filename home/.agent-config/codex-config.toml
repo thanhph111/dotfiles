@@ -1,7 +1,5 @@
 # Model choices, reasoning effort, and MCP connections stay local to each machine.
 # Codex uses each machine's own OpenAI login; direct codex-lb routing is retired.
-approval_policy = "on-request"
-sandbox_mode = "workspace-write"
 service_tier = "default"
 
 [features]

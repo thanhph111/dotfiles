@@ -1,6 +1,6 @@
 # Always-on agent VM
 
-Daneel is a headless Debian 13 virtual machine. Claude Code, Codex, and Antigravity run on it all day, and you steer them from a phone.
+Daneel is a headless Debian 13 virtual machine. Claude Code, Codex, and Antigravity run on it all day, and you steer them from a phone. The files in [`agents`](../../machines/daneel/agents) decide which commands they run without asking. Codex and Antigravity run every command that way. Their instructions tell them to ask you once, in the conversation, before a push, and nothing else enforces that.
 
 [mise](https://mise.jdx.dev/bootstrap.html) sets this machine up, not chezmoi. The folder [`machines/daneel`](../../machines/daneel) is the whole declaration: the machine gets what [`config.toml`](../../machines/daneel/config.toml) names and nothing else from this repo. Every tool has an exact version there, and [`mise.lock`](../../machines/daneel/mise.lock) holds its download address and checksum. The working agreement, the shared agent preferences, and the skills come from the same files that chezmoi reads, under [`home`](../../home).
 
@@ -254,9 +254,7 @@ Deleting an entry from `config.toml` leaves its result on the machine, and `stat
 
 A project is not in `config.toml`. If it has [its own entry](#give-a-project-its-own-entry), turn that off, then delete its folder.
 
-A list in a settings file, such as `permissions.ask`, is replaced as a whole. Keys that the declaration does not name, such as `permissions.allow`, stay as the agent wrote them.
-
-The ask rules compare the text of a command. They miss other forms, such as `git -C <folder> push`, or a push inside a script. They remind an agent to ask, and they cannot stop one.
+A list in a settings file is replaced as a whole. Keys that the declaration does not name, such as `permissions.allow`, stay as the agent wrote them.
 
 ## What stays on the machine
 

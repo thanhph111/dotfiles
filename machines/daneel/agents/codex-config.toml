@@ -1,6 +1,6 @@
-# The owner answers approval requests. Without this, Codex sends its ask rules
-# to the automatic reviewer.
-approvals_reviewer = "user"
+# Run every command without asking, with the same access as the owner's shell.
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
 
 # mise owns the version.
 check_for_update_on_startup = false

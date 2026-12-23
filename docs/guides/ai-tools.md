@@ -79,7 +79,7 @@ If something is wrong, copy the `.bak` files back. A later `chezmoi status` show
 
 ## Change a preference
 
-Edit `claude-settings.json` or `codex-config.toml` in `home/.agent-config`, then preview and apply. One key is separate: Codex's `approvals_reviewer` is `agents.codex.config` in `home/.chezmoidata/agents.yaml`, because the agent VM sets it differently.
+Edit `claude-settings.json` or `codex-config.toml` in `home/.agent-config`, then preview and apply. Codex's approval and sandbox keys are separate, in `agents.codex.config` in `home/.chezmoidata/agents.yaml`, because Codex on the agent VM runs without either.
 
 ```bash
 chezmoi diff ~/.codex/config.toml ~/.claude/settings.json

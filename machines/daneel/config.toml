@@ -61,7 +61,6 @@ yq = "4.55.1"
 "~/.claude/settings.json/daneel" = { source = "agents/claude-settings.json", merge = true }
 "~/.codex/config.toml/shared" = { source = "../../home/.agent-config/codex-config.toml", merge = true }
 "~/.codex/config.toml/daneel" = { source = "agents/codex-config.toml", merge = true }
-"~/.codex/rules/ask-before-landing.rules" = { source = "agents/codex-ask-before-landing.rules", mode = "copy" }
 "~/.gemini/antigravity-cli/settings.json/daneel" = { source = "agents/antigravity-settings.json", merge = true }
 
 "~/.agents/skills" = { source = "../../home/dot_agents/skills", mode = "copy" }

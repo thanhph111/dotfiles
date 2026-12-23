@@ -1,10 +1,12 @@
 agents:
-  # Preferences that every machine shares live in home/.agent-config/. This key
-  # is only for the machines chezmoi manages, where Codex's own reviewer answers
-  # approval requests. Daneel sets it to `user` instead.
+  # Preferences that every machine shares live in home/.agent-config/. These keys
+  # are only for the machines chezmoi manages, where Codex's own reviewer answers
+  # approval requests. On Daneel, Codex runs without approvals or a sandbox.
   codex:
     config:
+      approval_policy: on-request
       approvals_reviewer: guardian_subagent
+      sandbox_mode: workspace-write
 
   # Skills copied from upstream live under home/dot_agents/skills/. This records the
   # upstream commit each one was last compared with, so `dot-skills` can show newer changes.
