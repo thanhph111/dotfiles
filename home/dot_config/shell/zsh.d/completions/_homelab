@@ -1,0 +1,40 @@
+#compdef homelab
+
+# Thin public-safe Zsh completion for the unified `homelab` CLI.
+# Delegates completion candidates to `$HOMELAB_INFRA_DIR/.mise/lib/homelab-complete.sh`
+# directly (avoiding `mise` startup latency and keeping private tenant names out
+# of public dotfiles).
+
+_homelab() {
+    local infra_dir="${HOMELAB_INFRA_DIR:-}"
+    local config_file="${XDG_CONFIG_HOME:-$HOME/.config}/homelab/config"
+
+    if [[ -z "$infra_dir" && -r "$config_file" ]]; then
+        infra_dir="$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?HOMELAB_INFRA_DIR=['\"]?([^'\"#]+)['\"]?.*$/\2/p" "$config_file" | tail -n 1)"
+        infra_dir="${infra_dir/#\~/$HOME}"
+    fi
+
+    local completer="$infra_dir/.mise/lib/homelab-complete.sh"
+    if [[ -z "$infra_dir" || ! -r "$completer" ]]; then
+        return 1
+    fi
+
+    local -a raw entries
+    raw=("${(@f)$(bash "$completer" "$((CURRENT - 1))" "${words[@]:1}" 2>/dev/null)}")
+    (( ${#raw[@]} == 0 )) && return 1
+
+    if [[ "${raw[1]}" == "__files__" ]]; then
+        _files
+        return
+    fi
+
+    local line
+    for line in "${raw[@]}"; do
+        [[ -n "$line" ]] && entries+=("$line")
+    done
+    (( ${#entries[@]} == 0 )) && return 1
+
+    _describe -t homelab 'homelab' entries
+}
+
+_homelab "$@"
