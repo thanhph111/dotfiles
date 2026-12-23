@@ -1,6 +1,7 @@
-# Everything Daneel gets. The machine has a checkout of this repository at
-# ~/.dotfiles, and ~/.config/mise links to this folder. Deleting an entry leaves
-# its result on the machine: see "Remove something" in docs/guides/agent-vm.md.
+# Everything Daneel gets. ~/.config/mise links to this folder. Write every path into
+# this repository relative to the folder or through that link, so nothing here
+# depends on where the checkout is. Deleting an entry leaves its result on the
+# machine: see "Remove something" in docs/guides/agent-vm.md.
 min_version = "2026.12.15"
 
 [settings]
@@ -56,24 +57,24 @@ yq = "4.55.1"
 "~/.gemini/GEMINI.md" = { source = "instructions/gemini.md.tera", mode = "template" }
 
 # The agents write to their settings files too, so only the declared keys are set.
-"~/.claude/settings.json/shared" = { source = "~/.dotfiles/home/.agent-config/claude-settings.json", merge = true }
+"~/.claude/settings.json/shared" = { source = "../../home/.agent-config/claude-settings.json", merge = true }
 "~/.claude/settings.json/daneel" = { source = "agents/claude-settings.json", merge = true }
-"~/.codex/config.toml/shared" = { source = "~/.dotfiles/home/.agent-config/codex-config.toml", merge = true }
+"~/.codex/config.toml/shared" = { source = "../../home/.agent-config/codex-config.toml", merge = true }
 "~/.codex/config.toml/daneel" = { source = "agents/codex-config.toml", merge = true }
 "~/.codex/rules/ask-before-landing.rules" = { source = "agents/codex-ask-before-landing.rules", mode = "copy" }
 "~/.gemini/antigravity-cli/settings.json/daneel" = { source = "agents/antigravity-settings.json", merge = true }
 
-"~/.agents/skills" = { source = "~/.dotfiles/home/dot_agents/skills", mode = "copy" }
-"~/.claude/skills" = { source = "~/.dotfiles/home/dot_agents/skills", mode = "copy" }
+"~/.agents/skills" = { source = "../../home/dot_agents/skills", mode = "copy" }
+"~/.claude/skills" = { source = "../../home/dot_agents/skills", mode = "copy" }
 
 # Git reads ~/.gitconfig after ~/.config/git/config, and `git config --global`
 # writes to it, so that file belongs to the machine.
 "~/.config/git/config" = { source = "git/config", mode = "copy" }
-"~/.config/git/ignore" = { source = "~/.dotfiles/home/dot_config/git/ignore", mode = "copy" }
+"~/.config/git/ignore" = { source = "../../home/dot_config/git/ignore", mode = "copy" }
 "~/.gitconfig" = { content = "# Settings for this machine only.\n", create_if_missing = true }
 
-"~/.config/ripgrep/config" = { source = "~/.dotfiles/home/dot_config/ripgrep/config", mode = "copy" }
-"~/.local/bin/homelab" = { source = "~/.dotfiles/home/dot_local/bin/executable_homelab", mode = "copy", permissions = "0755" }
+"~/.config/ripgrep/config" = { source = "../../home/dot_config/ripgrep/config", mode = "copy" }
+"~/.local/bin/homelab" = { source = "../../home/dot_local/bin/executable_homelab", mode = "copy", permissions = "0755" }
 
 "~/.config/systemd/user/antigravity-cli-daemon.service" = { source = "systemd/antigravity-cli-daemon.service", mode = "copy" }
 "~/.config/systemd/user/claude-remote-control.service" = { source = "systemd/claude-remote-control.service", mode = "copy" }
@@ -106,7 +107,7 @@ fi
 [bootstrap.hooks.final]
 description = "Trust the projects folder, load the service files, and start what is not running"
 run = '''
-/usr/bin/python3 ~/.dotfiles/machines/daneel/agents/claude-trust-folder.py "$HOME/Documents/Projects"
+/usr/bin/python3 ~/.config/mise/agents/claude-trust-folder.py "$HOME/Documents/Projects"
 systemctl --user daemon-reload
 systemctl --user enable --now --no-block \
     codex-remote-control.service antigravity-cli-daemon.service claude-remote-control.service
@@ -139,6 +140,6 @@ root=$(git -C "$usage_folder" rev-parse --show-toplevel) || {
 cd "$root"
 mise trust
 mise install
-/usr/bin/python3 ~/.dotfiles/machines/daneel/agents/claude-trust-folder.py "$root"
+/usr/bin/python3 ~/.config/mise/agents/claude-trust-folder.py "$root"
 systemctl --user enable --now "$(systemd-escape --template=claude-remote-control@.service "${root#"$HOME"/}")"
 '''

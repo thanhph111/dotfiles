@@ -8,13 +8,15 @@ The agents act as you. They use your Git name and email, your GitHub sign-in, an
 
 ## Apply a change
 
-Edit the declaration in `~/.dotfiles/machines/daneel` on the machine and apply it:
+This repo is a project like any other on the machine, in `~/Documents/Projects/Personal/dotfiles`. `~/.config/mise` links to `machines/daneel` in it. Edit the declaration there and apply it:
 
 ```bash
 mise -C ~ bootstrap --yes
 ```
 
-Add `--update` to pull this repo first. `-C ~` matters: inside `~/.dotfiles`, mise would also install this repo's own development tools.
+Add `--update` to pull this repo first. `-C ~` matters: inside this repo, mise would also install the repo's own development tools.
+
+Only that checkout is applied. A new Claude session in this repo works in its own worktree, so merge its change into the checkout first.
 
 Applying is safe to repeat, and it never restarts a running agent. It first checks the declared versions against the lock and changes nothing if one is missing. If a later step fails, some files are already in place but the services may not be loaded, so fix the error and apply again.
 
@@ -36,15 +38,15 @@ Connect over SSH as your own user, not through `su`, because the services need a
 ### 1. Apply the declaration
 
 ```bash
-git clone https://github.com/thanhph111/dotfiles.git ~/.dotfiles
+git clone https://github.com/thanhph111/dotfiles.git ~/Documents/Projects/Personal/dotfiles
 mkdir -p ~/.config
-ln -s ~/.dotfiles/machines/daneel ~/.config/mise
+ln -s ~/Documents/Projects/Personal/dotfiles/machines/daneel ~/.config/mise
 mise -C ~ bootstrap --yes
 ```
 
 Log out and back in, so the shell finds the new tools. The services are now retrying in the background. That is expected until you finish step 3.
 
-Do not use `mise bootstrap --from` here. It runs inside the checkout, so it installs this repo's development tools too, and they replace the pinned versions of the same tools.
+Do not use `mise bootstrap --from` here, not even with `--config-dir`. It runs inside the checkout, so it installs this repo's development tools too, and they replace the pinned versions of the same tools.
 
 ### 2. Register the machine's key on GitHub
 
@@ -107,15 +109,16 @@ They do not update by themselves here, because the update switch covers plugins 
 
 Projects live in `~/Documents/Projects`, under `Personal` or `Work`. Claude serves one folder per service, and the service for `~/Documents/Projects` itself is always on. Its entry in the Claude app is where you add a project from the phone: open a session there, and ask it to clone the repository and add it.
 
-Over SSH, clone the project yourself:
+Start with this repo, which is already in place:
 
 ```bash
-git clone <repository-url> ~/Documents/Projects/Personal/<project>
+mise run add-project ~/Documents/Projects/Personal/dotfiles
 ```
 
-Then add it:
+Clone any other project over SSH first, then add it the same way:
 
 ```bash
+git clone git@github.com:<owner>/<project>.git ~/Documents/Projects/Personal/<project>
 mise run add-project ~/Documents/Projects/Personal/<project>
 ```
 
@@ -123,7 +126,17 @@ The project now has its own entry in the Claude app. It must be a Git repository
 
 The task trusts the project for Claude and for mise without asking, and installs the project's mise tools. The trust also covers the project's worktrees. Running the task again is safe.
 
+Adding a project does not install its Git hooks. Run the project's own setup task for that, which is `mise run setup` in this repo.
+
 The added projects are recorded only on this machine, so their names stay out of this public repo.
+
+The `homelab` command only starts a task in the private infrastructure repository. After you add that repository, run this in it once:
+
+```bash
+mise run homelab init --entry guest
+```
+
+The guest entry is read-only and needs no login. The command writes a settings file with the path of the checkout and the name of the environment.
 
 ### 5. Test a cold reboot
 
@@ -232,8 +245,6 @@ Nothing here is in the repo. A rebuilt machine needs it again.
 | Work identity and tokens for Git              | `~/.gitconfig` and the files it names  |
 | Installed Claude plugins                      | `~/.claude/plugins`                    |
 | Settings for the `homelab` command            | `~/.config/homelab/config`             |
-
-The `homelab` command only starts a task in the private infrastructure repository. Clone that repository first, then run `mise trust` and `mise run homelab init --entry guest` in it. The guest entry is read-only and needs no login. That writes the settings file, which holds the path of the checkout and the name of the environment.
 
 ## Rebuild
 
