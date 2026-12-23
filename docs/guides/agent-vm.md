@@ -1,0 +1,238 @@
+# Always-on agent VM
+
+Daneel is a headless Debian 13 virtual machine. Claude Code, Codex, and Antigravity run on it all day, and you steer them from a phone.
+
+[mise](https://mise.jdx.dev/bootstrap.html) sets this machine up, not chezmoi. The folder [`machines/daneel`](../../machines/daneel) is the whole declaration: the machine gets what [`config.toml`](../../machines/daneel/config.toml) names and nothing else from this repo. Every tool has an exact version there, and [`mise.lock`](../../machines/daneel/mise.lock) holds its download address and checksum. The working agreement, the shared agent preferences, and the skills come from the same files that chezmoi reads, under [`home`](../../home).
+
+The agents act as you. They use your Git name and email, your GitHub sign-in, and a signing key that lives on this machine. The hypervisor isolates the machine from the rest of the network.
+
+## Apply a change
+
+Edit the declaration in `~/.dotfiles/machines/daneel` on the machine and apply it:
+
+```bash
+mise -C ~ bootstrap --yes
+```
+
+Add `--update` to pull this repo first. `-C ~` matters: inside `~/.dotfiles`, mise would also install this repo's own development tools.
+
+Applying is safe to repeat, and it never restarts a running agent. It first checks the declared versions against the lock and changes nothing if one is missing. If a later step fails, some files are already in place but the services may not be loaded, so fix the error and apply again.
+
+To look before you apply, or to check for drift:
+
+```bash
+mise -C ~ bootstrap --dry-run
+mise -C ~ bootstrap status --missing
+```
+
+Commit a change that should last. The machine's key can push to this repo after step 2 of the first run.
+
+## First run
+
+The machine must already have what its host provides: your user with passwordless `sudo`, an SSH server, swap, lingering turned on for your user, `git`, and the `mise` program in `/usr/local/bin`. Lingering means that systemd starts your services at boot without a login.
+
+Connect over SSH as your own user, not through `su`, because the services need a real login session. Never forward your SSH agent to this machine. Agents run here unattended, and a forwarded agent would let them use your other keys.
+
+### 1. Apply the declaration
+
+```bash
+git clone https://github.com/thanhph111/dotfiles.git ~/.dotfiles
+mkdir -p ~/.config
+ln -s ~/.dotfiles/machines/daneel ~/.config/mise
+mise -C ~ bootstrap --yes
+```
+
+Log out and back in, so the shell finds the new tools. The services are now retrying in the background. That is expected until you sign in.
+
+Do not use `mise bootstrap --from` here. It runs inside the checkout, so it installs this repo's development tools too, and they replace the pinned versions of the same tools.
+
+### 2. Register the machine's key on GitHub
+
+The first apply generated a key without a passphrase, for signing commits and for GitHub. Print the public half:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+Open [GitHub's new SSH key page](https://github.com/settings/ssh/new) in your own browser and add this key twice, once as an authentication key and once as a signing key. Using the browser keeps the permission to manage keys out of the token stored on this machine.
+
+Connect once and compare the fingerprint with [GitHub's published fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before you accept it. Agents cannot answer this question later:
+
+```bash
+ssh -T git@github.com
+```
+
+### 3. Sign in
+
+```bash
+gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web
+claude auth login
+codex login --device-auth
+agy login --no-browser
+```
+
+Claude Code must use a claude.ai account here. Remote control does not work with an API key.
+
+Restart the services so they use the sign-ins now, then print a short-lived pairing code for Codex and enter it on the phone:
+
+```bash
+mise run restart-agents
+codex remote-control pair
+```
+
+Antigravity shows the machine under the name that `agy remote-control status` prints.
+
+The settings only say which Claude plugins should be on. Install them once:
+
+```bash
+jq -r '.enabledPlugins | keys[]' ~/.claude/settings.json | xargs -n 1 claude plugin install
+```
+
+They do not update by themselves here, because the update switch covers plugins too. Use `claude plugin update <plugin>`. The two language server plugins stay idle until `pyright-langserver` or `rust-analyzer` is on `PATH`, for example from a project's own mise tools.
+
+### 4. Enable Claude Code for each project
+
+Claude serves one folder per service. The folder must be a Git repository, because each new phone session gets its own worktree. The session that Claude opens at the start works in the project folder itself. The home folder cannot be served: Claude never saves trust for it.
+
+Clone the project, let mise read its settings, and answer Claude's questions once in a terminal. A service cannot answer them.
+
+```bash
+cd ~/<project-path>
+mise trust
+mise install
+claude
+claude remote-control --spawn worktree
+```
+
+`mise trust` matters when the project's mise settings can change the environment or run code, for example with an `[env]` section. Until you trust them, every mise tool that a command calls there fails, such as `rg`, `node`, or `claude` in a terminal. The Claude service itself still starts, because it does not go through mise. A project that only lists tools or tasks does not need trust for its tools to start. The trust also covers the project's worktrees.
+
+In `claude`, accept the trust question and exit. In `claude remote-control`, accept remote control, wait until it connects, and stop it with `ctrl+c`.
+
+Enable the service for that folder. The path is relative to the home folder:
+
+```bash
+systemctl --user enable --now "$(systemd-escape --template=claude-remote-control@.service '<project-path>')"
+```
+
+The enabled folders are recorded only on this machine, so project names stay out of this public repo.
+
+### 5. Test a cold reboot
+
+Run `sudo reboot` and do not log in. Check from the phone that Codex, Antigravity, and every Claude project come back, and start a session in each.
+
+## Check the services
+
+```bash
+systemctl --user list-units --all 'codex-remote-control*' 'antigravity-cli-daemon*' 'claude-remote-control@*'
+journalctl --user --unit=codex-remote-control.service --lines=50
+```
+
+A service that fails tries again every 30 seconds and never gives up, so it recovers by itself after an outage or a new sign-in. Codex stays `active` even when it is signed out, so read its journal.
+
+When the machine runs out of memory, the kernel kills one process, usually a large build. The service and its other sessions keep running.
+
+Do not run `codex remote-control start`, `agy remote-control start`, or `agy remote-control stop`. Each of them manages a server of its own outside this declaration. If someone did, apply again and restart the agents.
+
+## Restart the agents
+
+```bash
+mise run restart-agents
+mise run restart-agents codex-remote-control
+```
+
+The restart happens ten seconds later in a separate systemd job, so an agent can ask for its own restart and still finish its sentence. A restart interrupts work in progress.
+
+## Change a version
+
+To upgrade one agent or tool, or to go back to an older version, edit its version in `config.toml`, record the new checksum, and apply:
+
+```bash
+mise -C ~ lock --global codex
+mise -C ~ bootstrap --yes
+mise run restart-agents codex-remote-control
+```
+
+An apply without the `lock` step stops with an error, because only what the lock holds may install. This rule covers applying only. `mise x <tool>@<version>` still runs any version for a one-off need. A service keeps the old program until it restarts. This prints the program it runs now:
+
+```bash
+readlink "/proc/$(systemctl --user show -P MainPID codex-remote-control)/exe"
+```
+
+The older version stays on disk. `mise prune --yes` removes versions that nothing asks for.
+
+The agents' own updaters are off. After an upgrade, read the comments in the [service files](../../machines/daneel/systemd): two of the commands are hidden from the vendors' help and can change without notice.
+
+## Upgrade mise
+
+The machine's host installs `mise` once, when it creates the disk. On a running machine, replace the program yourself. Take the checksum for `linux-x64` from `SHASUMS256.txt` on the [release page](https://github.com/jdx/mise/releases):
+
+```bash
+version=<version>
+checksum=<sha256>
+curl -fLo /tmp/mise "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-linux-x64"
+echo "$checksum  /tmp/mise" | sha256sum --check && sudo install -m 0755 /tmp/mise /usr/local/bin/mise
+mise -C ~ bootstrap --yes
+```
+
+Then put the same version and checksum in the host's configuration, so a rebuilt machine gets them too. Raise `min_version` in `config.toml` only when the declaration needs the newer release.
+
+## Remove something
+
+Deleting an entry from `config.toml` leaves its result on the machine, and `status` does not report it. Remove both:
+
+| What              | How                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| A file            | Replace its entry with `{ mode = "absent" }`, apply, then delete the entry.                         |
+| A Debian package  | Replace `"latest"` with `{ state = "absent" }`, apply, then delete the entry.                       |
+| A tool            | Delete the entry, run `mise -C ~ lock --global` and `mise prune --yes`.                             |
+| A key in settings | Delete it from the source file and from the agent's own settings file.                              |
+| A skill           | Delete its folder from the repo, from `~/.agents/skills`, and from `~/.claude/skills`.              |
+| A service         | Run `systemctl --user disable --now <unit>`, then remove its file and its name in the `final` hook. |
+
+A list in a settings file, such as `permissions.ask`, is replaced as a whole. Keys that the declaration does not name, such as `permissions.allow`, stay as the agent wrote them.
+
+The ask rules compare the text of a command. They miss other forms, such as `git -C <folder> push`, or a push inside a script. They remind an agent to ask, and they cannot stop one.
+
+## What stays on the machine
+
+Nothing here is in the repo. A rebuilt machine needs it again.
+
+| Item                                          | Where                                  |
+| --------------------------------------------- | -------------------------------------- |
+| SSH key for signing and GitHub                | `~/.ssh/id_ed25519`                    |
+| Sign-ins for `gh`, Claude, Codex, Antigravity | Each tool's own files                  |
+| Folders that Claude serves                    | Enabled `claude-remote-control@` units |
+| Work identity and tokens for Git              | `~/.gitconfig` and the files it names  |
+| Installed Claude plugins                      | `~/.claude/plugins`                    |
+| Settings for the `homelab` command            | `~/.config/homelab/config`             |
+
+The `homelab` command only starts a task in the private infrastructure repository. Clone that repository first, then run `mise trust` and `mise run homelab init` in it. That writes the settings file, which holds the path of the checkout and the name of the environment.
+
+## Rebuild
+
+Push unfinished work from every project first. On the new machine, repeat the first run, and delete the old machine's key from GitHub.
+
+## Work repositories
+
+Git reads `~/.gitconfig` last, and the declaration never changes that file once it exists. Use it to give one organization its own identity and token without naming the organization in this repo:
+
+```gitconfig
+[includeIf "gitdir:~/<work-folder>/"]
+    path = ~/.config/git/config-<name>
+
+[credential "https://github.com/<organization>"]
+    helper =
+    helper = store --file ~/.config/git/credentials-<name>
+```
+
+Put the work email under `[user]` in `config-<name>`. The credentials file holds one line, and only you may read it:
+
+```bash
+install -m 0600 /dev/null ~/.config/git/credentials-<name>
+```
+
+```text
+https://x-access-token:<fine-grained-token>@github.com
+```
+
+Clone those repositories over HTTPS. The empty `helper =` line stops Git from trying another helper first.

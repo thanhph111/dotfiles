@@ -2,7 +2,9 @@
 
 This repo sets up my machines with [chezmoi](https://www.chezmoi.io/).
 
-It manages shell files, app config, package lists, desktop settings, services, and a few system settings across macOS, Linux, and Windows.
+One machine, an [always-on agent VM](./docs/guides/agent-vm.md), uses [mise](https://mise.jdx.dev/) instead. It has its own declaration in [`machines`](./machines) and shares the agents' files with the others.
+
+The chezmoi part manages shell files, app config, package lists, desktop settings, services, and a few system settings across macOS, Linux, and Windows.
 
 ## Start here
 

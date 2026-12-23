@@ -1,6 +1,13 @@
 [global]
 cache-dir = "tmp/cache/rumdl"
 disable = ["line-length"]
+exclude = ["home/dot_agents/skills/humanizer/**"] # Vendored, kept as upstream wrote it.
+
+[per-file-ignores]
+# Parts of a larger document, so they have no title of their own.
+"home/.agent-config/agreement-*.md" = ["MD041"]
+"home/.chezmoitemplates/agent-constitution.md" = ["MD041"]
+"machines/daneel/instructions/machine.md" = ["MD041"]
 
 [no-hard-tabs]
 code-blocks = false

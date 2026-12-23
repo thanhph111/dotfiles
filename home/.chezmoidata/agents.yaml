@@ -1,69 +1,23 @@
 agents:
-  # Model choices, reasoning effort, and MCP connections stay local to each agent.
-  # Preferences merged into ~/.codex/config.toml. Keys mirror the TOML layout.
-  # Codex uses each machine's own OpenAI login; direct codex-lb routing is retired.
+  # Preferences that every machine shares live in home/.agent-config/. This key
+  # is only for the machines chezmoi manages, where Codex's own reviewer answers
+  # approval requests. Daneel sets it to `user` instead.
   codex:
     config:
-      approval_policy: on-request
-      sandbox_mode: workspace-write
       approvals_reviewer: guardian_subagent
-      service_tier: default
-      features:
-        multi_agent: true
-        prevent_idle_sleep: true
-        responses_websockets: true
-        remote_connections: true
-        terminal_resize_reflow: true
-        memories: true
-        external_migration: true
-        goals: true
-        js_repl: false
-      notice:
-        hide_rate_limit_model_nudge: true
-        fast_default_opt_out: true
-        hide_full_access_warning: true
-      tui:
-        status_line:
-          - model-with-reasoning
-          - current-dir
-          - context-usage
-      desktop:
-        git-commit-instructions: 'Commit messages follow this repository''s convention: check its AGENTS.md, CLAUDE.md, and CONTRIBUTING first, and match the recent git log when they say nothing. With no convention anywhere, write a sentence-case imperative subject. Add a concise body for any non-trivial commit covering why the change exists, what changed, key tradeoffs or caveats, and links to related issues, ADRs, or evidence. No Co-Authored-By trailer, no generated-with footer, no tool attribution.'
-        git-pull-request-merge-method: squash
-        git-branch-prefix: feature/
 
-  # Preferences merged into ~/.claude/settings.json. Keys mirror the JSON layout.
-  # enabledPlugins records intent only; install a plugin once per machine with `claude plugin install`.
-  claude:
-    settings:
-      tui: fullscreen
-      skipWorkflowUsageWarning: true
-      remoteControlAtStartup: false
-      inputNeededNotifEnabled: true
-      agentPushNotifEnabled: true
-      # Commits and PRs are the user's own: no Co-Authored-By trailer, no footer, no session link.
-      attribution:
-        commit: ''
-        pr: ''
-        sessionUrl: false
-      enabledPlugins:
-        commit-commands@claude-plugins-official: true
-        pyright-lsp@claude-plugins-official: true
-        rust-analyzer-lsp@claude-plugins-official: true
-        frontend-design@claude-plugins-official: true
-
-  # Upstream skills are installed per machine via `npx skills` and kept current by topgrade.
-  # Customized skills live under home/dot_agents/skills/ and record their last-reviewed
-  # upstream commit here so `dot-skills` can check upstream changes without overwriting edits.
+  # Skills copied from upstream live under home/dot_agents/skills/. This records the
+  # upstream commit each one was last compared with, so `dot-skills` can show newer changes.
   skills:
-    upstream:
-      - name: humanizer
-        repo: blader/humanizer
     customized:
       - name: find-skills
         repo: vercel-labs/skills
         path: skills/find-skills/SKILL.md
         ref: 773fb2c7bbf16781670a3520affc4abd0c6151ae
+      - name: humanizer
+        repo: blader/humanizer
+        path: SKILL.md
+        ref: 0c6cec54e991838dec02f94cb796f219489ecaab
       - name: technical-writing
         repo: cursor/plugins
         path: pstack/skills/technical-writing/SKILL.md

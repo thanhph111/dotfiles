@@ -1,7 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
-Merge the Codex preferences from .chezmoidata/agents.yaml into
-~/.codex/config.toml.
+Merge the Codex preferences from .agent-config/codex-config.toml, plus the
+approval reviewer from .chezmoidata/agents.yaml, into ~/.codex/config.toml.
 
 Codex and the desktop app keep their own state in this file: project trust,
 plugin toggles, marketplaces, notices, skill toggles. Replacing the whole
@@ -18,7 +18,7 @@ Model choices, reasoning effort, and MCP connections stay local to Codex.
 */ -}}
 {{- $current := dict -}}
 {{- if .chezmoi.stdin -}}{{- $current = .chezmoi.stdin | fromToml -}}{{- end -}}
-{{- $merged := mergeOverwrite (deepCopy $current) (deepCopy .agents.codex.config) -}}
+{{- $merged := mergeOverwrite (deepCopy $current) (include ".agent-config/codex-config.toml" | fromToml) (deepCopy .agents.codex.config) -}}
 {{- $merged = deleteValueAtPath "model_providers.codex-lb" $merged -}}
 {{- if and (hasKey $merged "model_providers") (kindIs "map" $merged.model_providers) (eq (len $merged.model_providers) 0) -}}
 {{-     $merged = deleteValueAtPath "model_providers" $merged -}}

@@ -1,0 +1,112 @@
+# Everything Daneel gets. The machine has a checkout of this repository at
+# ~/.dotfiles, and ~/.config/mise links to this folder. Deleting an entry leaves
+# its result on the machine: see "Remove something" in docs/guides/agent-vm.md.
+min_version = "2026.12.15"
+
+[settings]
+disable_backends = ["asdf", "vfox"]
+idiomatic_version_file_enable_tools = ["node", "python", "go", "rust"]
+not_found_auto_install = false
+
+[tools]
+claude = "2.1.354"
+codex = "0.179.0"
+agy = "1.6.2"
+
+difftastic = "0.72.0"
+fd = "10.5.2"
+gh = "2.108.0"
+git-lfs = "3.8.1"
+jq = "1.8.2"
+node = "26.15.1"
+ripgrep = "16.0.0"
+shellcheck = "0.12.0"
+uv = "0.14.0"
+yq = "4.55.1"
+
+# Compilers, linkers, git, and ssh come from Debian, so a build never mixes two
+# toolchains. Codex runs commands inside bubblewrap.
+[bootstrap.packages]
+"apt:bubblewrap" = "latest"
+"apt:build-essential" = "latest"
+"apt:ca-certificates" = "latest"
+"apt:curl" = "latest"
+"apt:git" = "latest"
+"apt:openssh-client" = "latest"
+"apt:pkg-config" = "latest"
+"apt:python3" = "latest"
+
+[dotfiles]
+# PATH and the update switches, for services and shells alike. Debian's
+# ~/.bashrc stops early in a shell that is not interactive, so the line goes first.
+"~/.config/environment.d/50-daneel.conf" = { source = "environment.conf", mode = "copy" }
+"~/.bashrc/environment" = { line = "set -a; . ~/.config/environment.d/50-daneel.conf; set +a", position = "prepend" }
+"~/.profile/environment" = { line = "set -a; . ~/.config/environment.d/50-daneel.conf; set +a" }
+
+"~/.claude/CLAUDE.md" = { source = "instructions/claude.md.tera", mode = "template" }
+"~/.codex/AGENTS.md" = { source = "instructions/codex.md.tera", mode = "template" }
+"~/.gemini/GEMINI.md" = { source = "instructions/gemini.md.tera", mode = "template" }
+
+# The agents write to their settings files too, so only the declared keys are set.
+"~/.claude/settings.json/shared" = { source = "~/.dotfiles/home/.agent-config/claude-settings.json", merge = true }
+"~/.claude/settings.json/daneel" = { source = "agents/claude-settings.json", merge = true }
+"~/.codex/config.toml/shared" = { source = "~/.dotfiles/home/.agent-config/codex-config.toml", merge = true }
+"~/.codex/config.toml/daneel" = { source = "agents/codex-config.toml", merge = true }
+"~/.codex/rules/ask-before-landing.rules" = { source = "agents/codex-ask-before-landing.rules", mode = "copy" }
+"~/.gemini/antigravity-cli/settings.json/daneel" = { source = "agents/antigravity-settings.json", merge = true }
+
+"~/.agents/skills" = { source = "~/.dotfiles/home/dot_agents/skills", mode = "copy" }
+"~/.claude/skills" = { source = "~/.dotfiles/home/dot_agents/skills", mode = "copy" }
+
+# Git reads ~/.gitconfig after ~/.config/git/config, and `git config --global`
+# writes to it, so that file belongs to the machine.
+"~/.config/git/config" = { source = "git/config", mode = "copy" }
+"~/.config/git/ignore" = { source = "~/.dotfiles/home/dot_config/git/ignore", mode = "copy" }
+"~/.gitconfig" = { content = "# Settings for this machine only.\n", create_if_missing = true }
+
+"~/.config/ripgrep/config" = { source = "~/.dotfiles/home/dot_config/ripgrep/config", mode = "copy" }
+"~/.local/bin/homelab" = { source = "~/.dotfiles/home/dot_local/bin/executable_homelab", mode = "copy", permissions = "0755" }
+
+"~/.config/systemd/user/antigravity-cli-daemon.service" = { source = "systemd/antigravity-cli-daemon.service", mode = "copy" }
+"~/.config/systemd/user/claude-remote-control@.service" = { source = "systemd/claude-remote-control@.service", mode = "copy" }
+"~/.config/systemd/user/codex-remote-control.service" = { source = "systemd/codex-remote-control.service", mode = "copy" }
+
+# This runs before anything changes. The `locked` settings would also stop
+# `mise x` from running another version of a tool in this file.
+[bootstrap.hooks.pre-packages]
+description = "Refuse a tool version that mise.lock does not hold"
+run = "mise lock --check --global"
+
+# The machine makes its own key once. It has no passphrase because agents sign
+# and push when nobody is there to type one.
+[bootstrap.hooks.post-dotfiles]
+description = "Create the SSH key if this machine has none"
+run = '''
+if [ ! -e ~/.ssh/id_ed25519 ]; then
+    install -d -m 0700 ~/.ssh
+    ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519
+    echo "$(git config user.email) $(cat ~/.ssh/id_ed25519.pub)" >~/.config/git/allowed_signers
+fi
+'''
+
+# mise's own systemd section has no template units and no key for the
+# out-of-memory policy, and it restarts what it changes. `enable --now` leaves a running
+# service alone.
+[bootstrap.hooks.final]
+description = "Load the service files and start what is not running"
+run = '''
+systemctl --user daemon-reload
+systemctl --user enable --now --no-block codex-remote-control.service antigravity-cli-daemon.service
+'''
+
+[tasks.restart-agents]
+description = "Restart agent services in ten seconds, from outside the session that asks"
+usage = '''
+arg "[unit]" help="One service, such as codex-remote-control. Default: every agent service"
+'''
+run = '''
+[ -z "${usage_unit:-}" ] || systemctl --user cat "$usage_unit" >/dev/null
+set -f
+systemd-run --user --collect --on-active=10 --timer-property=AccuracySec=1 systemctl --user restart \
+    ${usage_unit:-codex-remote-control antigravity-cli-daemon claude-remote-control@*}
+'''

@@ -22,6 +22,7 @@ Use these when you need the shape of the data.
 Use these when you are making a change.
 
 - [Add a machine](./guides/add-machine.md)
+- [Always-on agent VM](./guides/agent-vm.md): the one machine that mise sets up instead of chezmoi
 - [Change manifests](./guides/change-manifests.md)
 - [Git signing](./guides/git-signing.md)
 - [Remote access](./guides/remote-access.md)

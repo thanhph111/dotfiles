@@ -1,0 +1,6 @@
+# The owner answers approval requests. Without this, Codex sends its ask rules
+# to the automatic reviewer.
+approvals_reviewer = "user"
+
+# mise owns the version.
+check_for_update_on_startup = false

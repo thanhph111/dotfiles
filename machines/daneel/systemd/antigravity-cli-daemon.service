@@ -1,0 +1,27 @@
+[Unit]
+Description=Antigravity Remote Control
+Documentation=https://antigravity.google/docs/remote-control
+# Keep retrying, however often it fails.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+# `agy remote-control start` writes a unit with this same name, so the vendor's
+# `status` command works on this one. Do not run `start` or `stop` here: `start`
+# replaces this file with one that stops trying when it is signed out. `serve`
+# is the vendor's own entry point for a service. It is missing from the help,
+# so check it first if an upgrade breaks this service.
+# Checked with Antigravity 1.6.2.
+# `global` is mise's link to the version that config.toml declares. A shim here
+# would fix every tool version for the commands that the agent runs. `env` is
+# here because agy 1.6.2 crashed when systemd started it directly on an emulated
+# x86 machine.
+ExecStart=/usr/bin/env %h/.local/share/mise/installs/agy/global/agy remote-control serve
+Restart=on-failure
+RestartSec=30
+# When memory runs out, lose the killed process and not every session.
+OOMPolicy=continue
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,26 @@
+[user]
+	name = Thanh Phan
+	email = thanhph111@gmail.com
+	signingkey = ~/.ssh/id_ed25519.pub
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+
+[commit]
+	gpgsign = true
+
+[tag]
+	gpgsign = true
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+# The first run clones this repository over HTTPS, before the machine has a key.
+[url "git@github.com:thanhph111/"]
+	pushInsteadOf = https://github.com/thanhph111/

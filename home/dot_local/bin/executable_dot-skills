@@ -3,12 +3,11 @@
 # ShellCheck cannot read the usage shebang, so name the shell for it.
 # shellcheck shell=bash
 
-#USAGE about "Check and update agent skills"
-#USAGE cmd "status" help="Check upstream skills and compare customized skills against upstream"
+#USAGE about "Compare customized agent skills with upstream"
+#USAGE cmd "status" help="List newer upstream commits for customized skills"
 #USAGE cmd "diff" help="Show upstream changes since the recorded ref for customized skills" {
 #USAGE     arg "[skill]" help="Check only one customized skill"
 #USAGE }
-#USAGE cmd "update" help="Update upstream skills with npx skills, then check customized skills"
 #USAGE complete "skill" run="{% raw %}chezmoi execute-template '{{ range (get (get .agents `skills` | default dict) `customized` | default (list)) }}{{ println .name }}{{ end }}'{% endraw %}"
 
 set -euo pipefail
@@ -30,17 +29,6 @@ require_cmd() {
         printf "%s: '%s' is required\n" "$program" "$cmd" >&2
         exit 1
     }
-}
-
-resolve_npx() {
-    if command -v npx >/dev/null 2>&1; then
-        npx_cmd=(npx)
-    elif command -v mise >/dev/null 2>&1; then
-        npx_cmd=(mise x node@lts -- npx)
-    else
-        printf "%s: 'npx' or 'mise' is required\n" "$program" >&2
-        exit 1
-    fi
 }
 
 list_customized() {
@@ -165,22 +153,13 @@ diff_customized() {
 
 case "${1:-}" in
 status)
-    resolve_npx
-    "${npx_cmd[@]}" --yes skills check --global || true
-    printf '\n'
     check_customized
     ;;
 diff)
     diff_customized "${usage_skill:-}"
     ;;
-update)
-    resolve_npx
-    "${npx_cmd[@]}" --yes skills update --global
-    printf '\n'
-    check_customized
-    ;;
 *)
-    printf 'usage: %s status|diff [skill]|update\n' "$program" >&2
+    printf 'usage: %s status|diff [skill]\n' "$program" >&2
     exit 2
     ;;
 esac

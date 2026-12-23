@@ -1,0 +1,28 @@
+[Unit]
+Description=Codex Remote Control
+Documentation=https://learn.chatgpt.com/docs/developer-commands
+# Keep retrying, however often it fails.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+# Include the Remote transport error behind the CLI's generic connection error.
+Environment=RUST_LOG=error,codex_app_server_transport::transport::remote_control=warn
+# This is the server that `codex remote-control start` runs as a detached
+# daemon. Running it directly keeps it under systemd. `--remote-control` is a
+# hidden flag here, so check it first if an upgrade breaks this service.
+# Do not switch to the documented `codex remote-control --no-daemon`. It listens
+# on a random socket under /tmp, so `codex remote-control pair` cannot reach it.
+# It also exits when its first connection fails, whether signed out or offline,
+# while this form stays up and retries. Checked with Codex 0.179.0.
+# `global` is mise's link to the version that config.toml declares. A shim here
+# would fix every tool version for the commands that the agent runs.
+ExecStart=%h/.local/share/mise/installs/codex/global/bin/codex app-server --remote-control --listen unix://
+Restart=on-failure
+RestartSec=30
+# When memory runs out, lose the killed process and not every session.
+OOMPolicy=continue
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,11 @@
+{
+    "permissions": {
+        "ask": [
+            "command(git push)",
+            "command(gh pr merge)",
+            "command(gh workflow run)",
+            "command(mise run promote)",
+            "command(mise run publish)"
+        ]
+    }
+}

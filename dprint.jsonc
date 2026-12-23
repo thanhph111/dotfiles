@@ -14,7 +14,8 @@
     ],
     "excludes": [
         "home/.chezmoitemplates/*.json",
-        "home/**/modify_*"
+        "home/**/modify_*",
+        "home/dot_agents/skills/humanizer/*.md" // Vendored, kept as upstream wrote it.
     ],
     "json": {
         "trailingCommas": "never",

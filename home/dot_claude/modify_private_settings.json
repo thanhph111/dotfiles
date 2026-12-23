@@ -1,12 +1,12 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
-Merge the Claude Code preferences from .chezmoidata/agents.yaml into
+Merge the Claude Code preferences from .agent-config/claude-settings.json into
 ~/.claude/settings.json.
 
 Claude Code writes its own keys here (/model, /effort, plugin installs, auto
-mode). Only the keys in agents.yaml are owned by the repo. permissions and
+mode). Only the keys in that file are owned by the repo. permissions and
 autoMode stay machine-local: they grow per machine and can hold
-work-specific text. Removing a key from agents.yaml does not remove it from
+work-specific text. Removing a key from that file does not remove it from
 the machine.
 
 When every managed key already holds its value, the current file is returned
@@ -16,7 +16,7 @@ indentation and sorted keys.
 */ -}}
 {{- $current := dict -}}
 {{- if .chezmoi.stdin -}}{{- $current = .chezmoi.stdin | fromJson -}}{{- end -}}
-{{- $merged := mergeOverwrite (deepCopy $current) (deepCopy .agents.claude.settings) -}}
+{{- $merged := mergeOverwrite (deepCopy $current) (include ".agent-config/claude-settings.json" | fromJson) -}}
 {{- $merged = deleteValueAtPath "enabledPlugins.codex@openai-codex" $merged -}}
 {{- $merged = deleteValueAtPath "extraKnownMarketplaces.openai-codex" $merged -}}
 {{- if and (hasKey $merged "extraKnownMarketplaces") (kindIs "map" $merged.extraKnownMarketplaces) (eq (len $merged.extraKnownMarketplaces) 0) -}}
