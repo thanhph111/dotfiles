@@ -38,6 +38,10 @@ yq = "4.55.1"
 "apt:pkg-config" = "latest"
 "apt:python3" = "latest"
 
+[bootstrap.directories]
+"~/Documents/Projects/Personal" = {}
+"~/Documents/Projects/Work" = {}
+
 [dotfiles]
 # PATH and the update switches, for services and shells alike. Debian's
 # ~/.bashrc stops early in a shell that is not interactive, so the line goes first.
@@ -70,6 +74,7 @@ yq = "4.55.1"
 "~/.local/bin/homelab" = { source = "~/.dotfiles/home/dot_local/bin/executable_homelab", mode = "copy", permissions = "0755" }
 
 "~/.config/systemd/user/antigravity-cli-daemon.service" = { source = "systemd/antigravity-cli-daemon.service", mode = "copy" }
+"~/.config/systemd/user/claude-remote-control.service" = { source = "systemd/claude-remote-control.service", mode = "copy" }
 "~/.config/systemd/user/claude-remote-control@.service" = { source = "systemd/claude-remote-control@.service", mode = "copy" }
 "~/.config/systemd/user/codex-remote-control.service" = { source = "systemd/codex-remote-control.service", mode = "copy" }
 
@@ -93,12 +98,16 @@ fi
 
 # mise's own systemd section has no template units and no key for the
 # out-of-memory policy, and it restarts what it changes. `enable --now` leaves a running
-# service alone.
+# service alone. Claude refuses to serve a folder that it does not trust, and a
+# service cannot answer the trust question. Hooks do not see mise's tools, so
+# Debian's Python writes the answer.
 [bootstrap.hooks.final]
-description = "Load the service files and start what is not running"
+description = "Trust the projects folder, load the service files, and start what is not running"
 run = '''
+/usr/bin/python3 ~/.dotfiles/machines/daneel/agents/claude-trust-folder.py "$HOME/Documents/Projects"
 systemctl --user daemon-reload
-systemctl --user enable --now --no-block codex-remote-control.service antigravity-cli-daemon.service
+systemctl --user enable --now --no-block \
+    codex-remote-control.service antigravity-cli-daemon.service claude-remote-control.service
 '''
 
 [tasks.restart-agents]
@@ -110,5 +119,24 @@ run = '''
 [ -z "${usage_unit:-}" ] || systemctl --user cat "$usage_unit" >/dev/null
 set -f
 systemd-run --user --collect --on-active=10 --timer-property=AccuracySec=1 systemctl --user restart \
-    ${usage_unit:-codex-remote-control antigravity-cli-daemon claude-remote-control@*}
+    ${usage_unit:-codex-remote-control antigravity-cli-daemon claude-remote-control claude-remote-control@*}
+'''
+
+# Running this is the decision to trust the project, so it asks nothing.
+[tasks.add-project]
+description = "Trust a cloned project and give it its own entry in the Claude app"
+usage = '''
+arg "<folder>" help="A folder inside the project's Git repository"
+'''
+dir = "{{ cwd }}"
+run = '''
+root=$(git -C "$usage_folder" rev-parse --show-toplevel) || {
+    echo "$usage_folder is not in a Git repository. Claude needs one to give each session its own worktree." >&2
+    exit 1
+}
+cd "$root"
+mise trust
+mise install
+/usr/bin/python3 ~/.dotfiles/machines/daneel/agents/claude-trust-folder.py "$root"
+systemctl --user enable --now "$(systemd-escape --template=claude-remote-control@.service "${root#"$HOME"/}")"
 '''

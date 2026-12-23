@@ -1,0 +1,25 @@
+[Unit]
+Description=Claude Remote Control in the projects folder
+Documentation=https://code.claude.com/docs/en/remote-control
+# Keep retrying, however often it fails.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# This entry is always in the Claude app, so a phone session can clone a new
+# project and add it. Each added project gets its own service from the template
+# claude-remote-control@.service.
+WorkingDirectory=%h/Documents/Projects
+# This folder is not a Git repository, so sessions here cannot have worktrees.
+# They share the folder.
+# `global` is mise's link to the version that config.toml declares. A shim here
+# would fix every tool version for the commands that the agent runs.
+ExecStart=%h/.local/share/mise/installs/claude/global/claude remote-control --spawn same-dir
+# The server ends itself after a long network outage, so restart on any exit.
+Restart=always
+RestartSec=30
+# When memory runs out, lose the killed process and not every session.
+OOMPolicy=continue
+
+[Install]
+WantedBy=default.target

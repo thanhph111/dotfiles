@@ -42,7 +42,7 @@ ln -s ~/.dotfiles/machines/daneel ~/.config/mise
 mise -C ~ bootstrap --yes
 ```
 
-Log out and back in, so the shell finds the new tools. The services are now retrying in the background. That is expected until you sign in.
+Log out and back in, so the shell finds the new tools. The services are now retrying in the background. That is expected until you finish step 3.
 
 Do not use `mise bootstrap --from` here. It runs inside the checkout, so it installs this repo's development tools too, and they replace the pinned versions of the same tools.
 
@@ -73,10 +73,23 @@ agy login --no-browser
 
 Claude Code must use a claude.ai account here. Remote control does not work with an API key.
 
-Restart the services so they use the sign-ins now, then print a short-lived pairing code for Codex and enter it on the phone:
+Claude also asks one question before it accepts remote control, and a service cannot answer it. Start it once in the projects folder:
+
+```bash
+cd ~/Documents/Projects && claude remote-control
+```
+
+Answer `y`, wait until it connects, and stop it with `ctrl+c`.
+
+Restart the services so they use the sign-ins now:
 
 ```bash
 mise run restart-agents
+```
+
+Print a short-lived pairing code for Codex and enter it on the phone:
+
+```bash
 codex remote-control pair
 ```
 
@@ -90,44 +103,43 @@ jq -r '.enabledPlugins | keys[]' ~/.claude/settings.json | xargs -n 1 claude plu
 
 They do not update by themselves here, because the update switch covers plugins too. Use `claude plugin update <plugin>`. The two language server plugins stay idle until `pyright-langserver` or `rust-analyzer` is on `PATH`, for example from a project's own mise tools.
 
-### 4. Enable Claude Code for each project
+### 4. Add your projects
 
-Claude serves one folder per service. The folder must be a Git repository, because each new phone session gets its own worktree. The session that Claude opens at the start works in the project folder itself. The home folder cannot be served: Claude never saves trust for it.
+Projects live in `~/Documents/Projects`, under `Personal` or `Work`. Claude serves one folder per service, and the service for `~/Documents/Projects` itself is always on. Its entry in the Claude app is where you add a project from the phone: open a session there, and ask it to clone the repository and add it.
 
-Clone the project, let mise read its settings, and answer Claude's questions once in a terminal. A service cannot answer them.
-
-```bash
-cd ~/<project-path>
-mise trust
-mise install
-claude
-claude remote-control --spawn worktree
-```
-
-`mise trust` matters when the project's mise settings can change the environment or run code, for example with an `[env]` section. Until you trust them, every mise tool that a command calls there fails, such as `rg`, `node`, or `claude` in a terminal. The Claude service itself still starts, because it does not go through mise. A project that only lists tools or tasks does not need trust for its tools to start. The trust also covers the project's worktrees.
-
-In `claude`, accept the trust question and exit. In `claude remote-control`, accept remote control, wait until it connects, and stop it with `ctrl+c`.
-
-Enable the service for that folder. The path is relative to the home folder:
+Over SSH, clone the project yourself:
 
 ```bash
-systemctl --user enable --now "$(systemd-escape --template=claude-remote-control@.service '<project-path>')"
+git clone <repository-url> ~/Documents/Projects/Personal/<project>
 ```
 
-The enabled folders are recorded only on this machine, so project names stay out of this public repo.
+Then add it:
+
+```bash
+mise run add-project ~/Documents/Projects/Personal/<project>
+```
+
+The project now has its own entry in the Claude app. It must be a Git repository, because each new phone session there gets its own worktree. The session that Claude opens at the start works in the project folder itself. Sessions in the `~/Documents/Projects` entry have no worktrees and share the files.
+
+The task trusts the project for Claude and for mise without asking, and installs the project's mise tools. The trust also covers the project's worktrees. Running the task again is safe.
+
+The added projects are recorded only on this machine, so their names stay out of this public repo.
 
 ### 5. Test a cold reboot
 
-Run `sudo reboot` and do not log in. Check from the phone that Codex, Antigravity, and every Claude project come back, and start a session in each.
+Run `sudo reboot` and do not log in. Check from the phone that Codex, Antigravity, the Claude projects folder, and every added project come back, and start a session in each.
 
 ## Check the services
 
 ```bash
-systemctl --user list-units --all 'codex-remote-control*' 'antigravity-cli-daemon*' 'claude-remote-control@*'
+systemctl --user list-units --all 'codex-remote-control*' 'antigravity-cli-daemon*' 'claude-remote-control*'
+```
+
+```bash
 journalctl --user --unit=codex-remote-control.service --lines=50
 ```
 
-A service that fails tries again every 30 seconds and never gives up, so it recovers by itself after an outage or a new sign-in. Codex stays `active` even when it is signed out, so read its journal.
+A service that fails tries again every 30 seconds and never gives up, so it recovers by itself after an outage or a new sign-in. Codex stays `active` even when it is signed out, so read its journal. If the journal of a Claude service says that `Enable Remote Control?` got no answer, answer the question as in step 3 of the first run.
 
 When the machine runs out of memory, the kernel kills one process, usually a large build. The service and its other sessions keep running.
 
@@ -135,8 +147,15 @@ Do not run `codex remote-control start`, `agy remote-control start`, or `agy rem
 
 ## Restart the agents
 
+Restart every agent service, including the ones for Claude projects:
+
 ```bash
 mise run restart-agents
+```
+
+Restart one service:
+
+```bash
 mise run restart-agents codex-remote-control
 ```
 
@@ -189,6 +208,12 @@ Deleting an entry from `config.toml` leaves its result on the machine, and `stat
 | A skill           | Delete its folder from the repo, from `~/.agents/skills`, and from `~/.claude/skills`.              |
 | A service         | Run `systemctl --user disable --now <unit>`, then remove its file and its name in the `final` hook. |
 
+A project is not in `config.toml`. Turn off its service, then delete its folder:
+
+```bash
+systemctl --user disable --now "$(systemd-escape --template=claude-remote-control@.service 'Documents/Projects/Personal/<project>')"
+```
+
 A list in a settings file, such as `permissions.ask`, is replaced as a whole. Keys that the declaration does not name, such as `permissions.allow`, stay as the agent wrote them.
 
 The ask rules compare the text of a command. They miss other forms, such as `git -C <folder> push`, or a push inside a script. They remind an agent to ask, and they cannot stop one.
@@ -201,7 +226,9 @@ Nothing here is in the repo. A rebuilt machine needs it again.
 | --------------------------------------------- | -------------------------------------- |
 | SSH key for signing and GitHub                | `~/.ssh/id_ed25519`                    |
 | Sign-ins for `gh`, Claude, Codex, Antigravity | Each tool's own files                  |
-| Folders that Claude serves                    | Enabled `claude-remote-control@` units |
+| Cloned projects                               | `~/Documents/Projects`                 |
+| Projects with their own Claude entry          | Enabled `claude-remote-control@` units |
+| Folders that Claude trusts                    | `~/.claude.json`                       |
 | Work identity and tokens for Git              | `~/.gitconfig` and the files it names  |
 | Installed Claude plugins                      | `~/.claude/plugins`                    |
 | Settings for the `homelab` command            | `~/.config/homelab/config`             |
@@ -210,14 +237,14 @@ The `homelab` command only starts a task in the private infrastructure repositor
 
 ## Rebuild
 
-Push unfinished work from every project first. On the new machine, repeat the first run, and delete the old machine's key from GitHub.
+Push unfinished work from every project first. On the new machine, repeat the first run, add each project again, and delete the old machine's key from GitHub.
 
 ## Work repositories
 
 Git reads `~/.gitconfig` last, and the declaration never changes that file once it exists. Use it to give one organization its own identity and token without naming the organization in this repo:
 
 ```gitconfig
-[includeIf "gitdir:~/<work-folder>/"]
+[includeIf "gitdir:~/Documents/Projects/Work/"]
     path = ~/.config/git/config-<name>
 
 [credential "https://github.com/<organization>"]
@@ -235,4 +262,4 @@ install -m 0600 /dev/null ~/.config/git/credentials-<name>
 https://x-access-token:<fine-grained-token>@github.com
 ```
 
-Clone those repositories over HTTPS. The empty `helper =` line stops Git from trying another helper first.
+Clone those repositories over HTTPS into `~/Documents/Projects/Work`. The empty `helper =` line stops Git from trying another helper first.
