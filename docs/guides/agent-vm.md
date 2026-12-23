@@ -1,6 +1,6 @@
 # Always-on agent VM
 
-Daneel is a headless Debian 13 virtual machine. Claude Code, Codex, and Antigravity run on it all day, and you steer them from a phone. The files in [`agents`](../../machines/daneel/agents) decide which commands they run without asking. Codex and Antigravity run every command that way. Their instructions tell them to ask you once, in the conversation, before a push, and nothing else enforces that.
+Daneel is a headless Debian 13 virtual machine. Claude Code, Codex, and Antigravity run on it all day, and you steer them from a phone. They run every command without asking, which the files in [`agents`](../../machines/daneel/agents) set. Their instructions tell them to ask you once, in the conversation, before a push, and nothing else enforces that.
 
 [mise](https://mise.jdx.dev/bootstrap.html) sets this machine up, not chezmoi. The folder [`machines/daneel`](../../machines/daneel) is the whole declaration: the machine gets what [`config.toml`](../../machines/daneel/config.toml) names and nothing else from this repo. Every tool has an exact version there, and [`mise.lock`](../../machines/daneel/mise.lock) holds its download address and checksum. The working agreement, the shared agent preferences, and the skills come from the same files that chezmoi reads, under [`home`](../../home).
 
