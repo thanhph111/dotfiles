@@ -7,4 +7,7 @@ Type=oneshot
 WorkingDirectory=%t
 TimeoutStartSec=3min
 # Claude and GPT models have a window of their own, which this does not start.
-ExecStart=/usr/bin/env agy -p "Reply OK" --model gemini-4-hydrogen-low --sandbox --disable-slash-commands
+# agy saves every run as a conversation, which the app then lists, and it has no
+# option against that. So the last command deletes the one that this run made. If
+# the request fails, `pipefail` makes the service fail too.
+ExecStart=/bin/bash -o pipefail -c 'agy -p "Reply OK" --model gemini-4-hydrogen-low --sandbox --disable-slash-commands --output-format json | jq -r .conversation_id | xargs agy conversations clean --yes'
