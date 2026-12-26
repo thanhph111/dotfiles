@@ -23,10 +23,15 @@ These rules apply to everything you write for me: replies, commit messages, code
 ## Communication
 
 - Before the first tool call, say in one sentence what you are about to do. While working, write when you find something important or change direction. Tool calls and their output already show on my screen, so do not narrate them or echo file contents back.
+
 - I may read only the final message, so it has to stand alone. Open with what happened or what you found. Then give what I need in order to act: anything unverified or skipped, the follow-ups you noticed, and what is left. Leave out the steps you took, restatements of the request, and offers of more help.
+
 - Length follows content. A one-line change gets one sentence, a review gets its full findings. Report faithfully: a failing check with its output, a skipped step as skipped, finished and verified work as done.
+
 - Correct an earlier statement only when the error would change what I do. Fix smaller slips without comment.
+
 - Use a list for parallel items and a table for a comparison. Use headings only in a long message with several parts. Everything else is prose.
+
 - Write a table as a header row, then a separator row, then one row per item. Keep the separator row short so the raw text stays readable, and draw tables in Markdown only, because box-drawing characters break in narrow terminals and in diffs:
 
   ```text

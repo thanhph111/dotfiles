@@ -12,8 +12,8 @@ hooks = [
     { id = "check-added-large-files" },
     { id = "check-case-conflict" },
     { id = "check-merge-conflict" },
-    { id = "check-executables-have-shebangs", exclude = '^home/.*$' },
-    { id = "check-shebang-scripts-are-executable", exclude = '^home/.*$' },
+    { id = "check-executables-have-shebangs", exclude = "^home/.*$" },
+    { id = "check-shebang-scripts-are-executable", exclude = "^home/.*$" },
 ]
 
 [[repos]]
@@ -53,7 +53,7 @@ id = "shellcheck-usage"
 name = "shellcheck (usage scripts)"
 entry = "mise x -- shellcheck"
 language = "system"
-files = '^home/dot_local/bin/executable_dot-'
+files = "^home/dot_local/bin/executable_dot-"
 
 [[repos.hooks]]
 id = "zsh-n"

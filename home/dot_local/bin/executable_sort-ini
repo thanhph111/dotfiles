@@ -33,15 +33,15 @@ def main() -> None:
     # Check if file exists
     if not args.file.exists():
         print(f"File {args.file} does not exist", file=sys.stderr)
-        exit(1)
+        sys.exit(1)
 
     # Parse config file
     config_parser = ConfigParser()
     try:
         config_parser.read(args.file)
-    except Exception as exception:
+    except Exception as exception:  # noqa: BLE001
         print(f"Error reading file {args.file}: {exception}", file=sys.stderr)
-        exit(1)
+        sys.exit(1)
 
     # Sort config file
     sorted_config_parser = ConfigParser()

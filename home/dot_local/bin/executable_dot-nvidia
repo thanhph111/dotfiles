@@ -48,8 +48,8 @@ check_runtime() {
 
     if command -v docker >/dev/null 2>&1; then
         sudo systemctl is-active --quiet docker.service
-        if ! sudo docker info 2>/dev/null |
-            grep -Eq '^[[:space:]]*Runtimes:.*(^|[[:space:]])nvidia([[:space:]]|$)'; then
+        docker_info=$(sudo docker info 2>/dev/null || true)
+        if ! grep -Eq '^[[:space:]]*Runtimes:.*(^|[[:space:]])nvidia([[:space:]]|$)' <<<"$docker_info"; then
             echo 'Docker has not registered the nvidia runtime' >&2
             exit 1
         fi

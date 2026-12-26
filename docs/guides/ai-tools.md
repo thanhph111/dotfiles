@@ -55,6 +55,7 @@ Restart Codex after `config.toml` changes. Claude Code reloads its settings on i
 The two merged files are the only targets with app state in them. Before the first apply on a machine, and after a change to a preference file:
 
 1. Quit the ChatGPT app and finish open Claude Code sessions, so nothing rewrites the files while chezmoi does.
+
 2. Keep a copy to fall back on:
 
    ```bash
@@ -95,6 +96,7 @@ The agreement is written to outlast model releases, so it describes how you want
 Do not also install one of these skills with `npx skills`. topgrade runs `npx skills update --global`, which overwrites the copy in `~/.agents/skills` when upstream changes.
 
 1. Put `SKILL.md` under `home/dot_agents/skills/<name>/`.
+
 2. When Claude Code should see it too, add `home/dot_claude/skills/<name>/SKILL.md.tmpl` containing:
 
    ```gotemplate
