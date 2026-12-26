@@ -38,10 +38,10 @@ Local chezmoi config is for private facts on unknown machines. It does not overr
 ## Common commands
 
 ```bash
-chezmoi diff               # Preview regular file changes
+chezmoi diff                # Preview regular file changes
 chezmoi diff --exclude=none # Preview scripts too
-chezmoi apply              # Apply changes
-chezmoi update             # Pull and apply this repo
-chezmoi edit ~/.zshrc      # Edit a managed file
-chezmoi add ~/.config/app  # Add a new file to management
+chezmoi apply               # Apply changes
+chezmoi update              # Pull and apply this repo
+chezmoi edit ~/.zshrc       # Edit a managed file
+chezmoi add ~/.config/app   # Add a new file to management
 ```

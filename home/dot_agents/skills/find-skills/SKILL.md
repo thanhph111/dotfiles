@@ -54,7 +54,7 @@ For example, top skills for web development include:
 If the leaderboard doesn't cover the user's need, run the find command:
 
 ```bash
-npx skills find [query] [--owner <owner>]
+npx skills find [query] [--owner <owner >]
 ```
 
 For example:
@@ -97,7 +97,7 @@ Learn more: https://skills.sh/vercel-labs/agent-skills/react-best-practices
 If the user wants to proceed, you can install the skill for them:
 
 ```bash
-npx skills add <owner/repo@skill> -g -y
+npx skills add -y <owner/repo@skill >-g
 ```
 
 The `-g` flag installs globally (user-level) and `-y` skips confirmation prompts.

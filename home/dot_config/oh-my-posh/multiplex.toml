@@ -5,7 +5,7 @@
 # : https://dencode.com/en/string/unicode-escape
 
 "$schema" = "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json"
-console_title_template = '{{ .Shell }} ✤ {{ .Folder }}'
+console_title_template = "{{ .Shell }} ✤ {{ .Folder }}"
 final_space = true
 version = 4
 
@@ -14,37 +14,37 @@ notice = false
 
 [palette]
 # : Create palette match terminal colors
-black = 'black' # '#181a1b'
-blue = 'blue' # '#0a6ab6'
-cyan = 'cyan' # '#37aab9'
-darkGray = 'darkGray' # '#555b5e'
-green = 'green' # '#2b803e'
-lightBlue = 'lightBlue' # '#0287c3'
-lightCyan = 'lightCyan' # '#4ae3f7'
-lightGreen = 'lightGreen' # '#addd1e'
-lightMagenta = 'lightMagenta' # '#d10aff'
-lightRed = 'lightRed' # '#ff3078'
-lightWhite = 'lightWhite' # '#dcdfe4'
-lightYellow = 'lightYellow' # '#ffec16'
-magenta = 'magenta' # '#522e92'
-red = 'red' # '#a91409'
-white = 'white' # '#788187'
-yellow = 'yellow' # '#cc7a00'
+black = "black" # '#181a1b'
+blue = "blue" # '#0a6ab6'
+cyan = "cyan" # '#37aab9'
+darkGray = "darkGray" # '#555b5e'
+green = "green" # '#2b803e'
+lightBlue = "lightBlue" # '#0287c3'
+lightCyan = "lightCyan" # '#4ae3f7'
+lightGreen = "lightGreen" # '#addd1e'
+lightMagenta = "lightMagenta" # '#d10aff'
+lightRed = "lightRed" # '#ff3078'
+lightWhite = "lightWhite" # '#dcdfe4'
+lightYellow = "lightYellow" # '#ffec16'
+magenta = "magenta" # '#522e92'
+red = "red" # '#a91409'
+white = "white" # '#788187'
+yellow = "yellow" # '#cc7a00'
 
 [[blocks]]
-type = 'prompt'
-alignment = 'left'
+type = "prompt"
+alignment = "left"
 
 [[blocks.segments]]
-leading_diamond = ''
+leading_diamond = ""
 template = ' <b>{{ now | date "15:04:05" }}</b> '
-foreground = 'p:lightWhite'
-background = 'p:red'
-type = 'time'
-style = 'diamond'
+foreground = "p:lightWhite"
+background = "p:red"
+type = "time"
+style = "diamond"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks.segments]]
 # The zmx marker names the session this shell lives in.  A zmx session
@@ -62,14 +62,14 @@ template = """\
 {{ end }} \
 {{ .UserName }}\
 """
-foreground = 'p:lightWhite'
-powerline_symbol = ''
-background = 'p:yellow'
-type = 'session'
-style = 'powerline'
+foreground = "p:lightWhite"
+powerline_symbol = ""
+background = "p:yellow"
+type = "session"
+style = "powerline"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks.segments]]
 template = """ \
@@ -85,63 +85,63 @@ template = """ \
 {{ end }} \
 <b>{{ .HostName }}</b>\
 """
-foreground = 'p:lightWhite'
-background = 'p:yellow'
-type = 'os'
-style = 'powerline'
+foreground = "p:lightWhite"
+background = "p:yellow"
+type = "os"
+style = "powerline"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks.segments]]
-template = ' ● {{ .Name }} '
-foreground = 'p:lightWhite'
-background = 'p:yellow'
-type = 'shell'
-style = 'powerline'
+template = " ● {{ .Name }} "
+foreground = "p:lightWhite"
+background = "p:yellow"
+type = "shell"
+style = "powerline"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [blocks.segments.options.mapped_shell_names]
-bash = 'Bash'
-fish = 'Fish'
-lua = 'Lua'
-pwsh = 'PowerShell'
-zsh = 'Zsh'
+bash = "Bash"
+fish = "Fish"
+lua = "Lua"
+pwsh = "PowerShell"
+zsh = "Zsh"
 
 [[blocks.segments]]
-template = '{{ if not .Env.HISTFILE }}󰈉{{ end }} '
-foreground = 'p:lightWhite'
-background = 'p:yellow'
-type = 'text'
-style = 'powerline'
+template = "{{ if not .Env.HISTFILE }}󰈉{{ end }} "
+foreground = "p:lightWhite"
+background = "p:yellow"
+type = "text"
+style = "powerline"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks.segments]]
-template = ' {{ .Path }} '
-foreground = 'p:lightWhite'
-powerline_symbol = ''
-background = 'p:blue'
-type = 'path'
-style = 'powerline'
+template = " {{ .Path }} "
+foreground = "p:lightWhite"
+powerline_symbol = ""
+background = "p:blue"
+type = "path"
+style = "powerline"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 enable_hyperlink = true
-folder_icon = ''
-folder_separator_icon = ' › '
-home_icon = ''
+folder_icon = ""
+folder_separator_icon = " › "
+home_icon = ""
 max_depth = 1.0
-style = 'agnoster_short'
+style = "agnoster_short"
 
 [blocks.segments.options.mapped_locations]
-'/' = '漣› '
-'C\:' = '漣 '
-'~/Desktop/Projects' = ' '
-'~/Documents/Projects' = ' '
+'/' = "漣› "
+'C\:' = "漣 "
+'~/Desktop/Projects' = " "
+'~/Documents/Projects' = " "
 
 [[blocks.segments]]
 template = """ \
@@ -152,14 +152,14 @@ template = """ \
     {{ .Major }}.{{ .Minor }}.{{ .Patch }}\
 {{ end }} \
 """
-foreground = 'p:lightWhite'
-powerline_symbol = ''
-background = 'p:green'
-type = 'python'
-style = 'powerline'
+foreground = "p:lightWhite"
+powerline_symbol = ""
+background = "p:green"
+type = "python"
+style = "powerline"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks.segments]]
 template = """ \
@@ -206,91 +206,91 @@ template = """ \
     │ 󰆓 {{ .StashCount }}\
 {{ end }} \
 """
-foreground = 'p:black'
-powerline_symbol = ''
-background = 'p:lightGreen'
-type = 'git'
-style = 'powerline'
+foreground = "p:black"
+powerline_symbol = ""
+background = "p:lightGreen"
+type = "git"
+style = "powerline"
 foreground_templates = [
-    '{{ if or (.Working.Changed) (.Staging.Changed) }}p:lightWhite{{ end }}',
-    '{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:lightWhite{{ end }}',
-    '{{ if gt .Ahead 0 }}p:black{{ end }}',
-    '{{ if gt .Behind 0 }}p:lightWhite{{ end }}',
+    "{{ if or (.Working.Changed) (.Staging.Changed) }}p:lightWhite{{ end }}",
+    "{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:lightWhite{{ end }}",
+    "{{ if gt .Ahead 0 }}p:black{{ end }}",
+    "{{ if gt .Behind 0 }}p:lightWhite{{ end }}",
 ]
 background_templates = [
-    '{{ if or (.Working.Changed) (.Staging.Changed) }}p:magenta{{ end }}',
-    '{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:yellow{{ end }}',
-    '{{ if gt .Ahead 0 }}p:lightYellow{{ end }}',
-    '{{ if gt .Behind 0 }}p:red{{ end }}',
+    "{{ if or (.Working.Changed) (.Staging.Changed) }}p:magenta{{ end }}",
+    "{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:yellow{{ end }}",
+    "{{ if gt .Ahead 0 }}p:lightYellow{{ end }}",
+    "{{ if gt .Behind 0 }}p:red{{ end }}",
 ]
 
 [blocks.segments.options]
-branch_ahead_icon = '󰆸'
-branch_behind_icon = '󰆹'
-branch_gone_icon = ' '
-branch_icon = ' '
-branch_identical_icon = ' '
+branch_ahead_icon = "󰆸"
+branch_behind_icon = "󰆹"
+branch_gone_icon = " "
+branch_icon = " "
+branch_identical_icon = " "
 branch_max_length = 20
-cache_duration = 'none'
-commit_icon = ' '
+cache_duration = "none"
+commit_icon = " "
 fetch_stash_count = true
 fetch_status = true
 fetch_upstream_icon = true
-git_icon = ' '
-tag_icon = ' '
-truncate_symbol = '…'
+git_icon = " "
+tag_icon = " "
+truncate_symbol = "…"
 
 [[blocks]]
-type = 'prompt'
-alignment = 'left'
+type = "prompt"
+alignment = "left"
 
 [[blocks.segments]]
-leading_diamond = ' '
-trailing_diamond = ''
-template = '  {{ .Code }} '
-foreground = 'p:lightWhite'
-background = 'p:red'
-type = 'status'
-style = 'diamond'
+leading_diamond = " "
+trailing_diamond = ""
+template = "  {{ .Code }} "
+foreground = "p:lightWhite"
+background = "p:red"
+type = "status"
+style = "diamond"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks]]
-type = 'prompt'
-alignment = 'left'
+type = "prompt"
+alignment = "left"
 
 [[blocks.segments]]
-leading_diamond = ' '
-trailing_diamond = ''
-template = ' {{ .FormattedMs }} '
-foreground = 'p:lightWhite'
-background = 'p:green'
-type = 'executiontime'
-style = 'diamond'
+leading_diamond = " "
+trailing_diamond = ""
+template = " {{ .FormattedMs }} "
+foreground = "p:lightWhite"
+background = "p:green"
+type = "executiontime"
+style = "diamond"
 
 [blocks.segments.options]
-cache_duration = 'none'
-style = 'austin'
+cache_duration = "none"
+style = "austin"
 
 [[blocks]]
-type = 'prompt'
-alignment = 'left'
+type = "prompt"
+alignment = "left"
 newline = true
 
 [[blocks.segments]]
-template = '▶'
-foreground = 'p:blue'
-type = 'text'
-style = 'plain'
+template = "▶"
+foreground = "p:blue"
+type = "text"
+style = "plain"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"
 
 [[blocks.segments]]
-template = '{{ if .Env.OMP_SUFFIX }}{{ .Env.OMP_SUFFIX }}{{ end }}'
-type = 'text'
-style = 'plain'
+template = "{{ if .Env.OMP_SUFFIX }}{{ .Env.OMP_SUFFIX }}{{ end }}"
+type = "text"
+style = "plain"
 
 [blocks.segments.options]
-cache_duration = 'none'
+cache_duration = "none"

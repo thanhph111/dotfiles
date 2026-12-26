@@ -1,6 +1,6 @@
 # Reference: https://gist.github.com/jamesmacfie/2061023e5365e8b6bfbbc20792ac90f8
 
-import iterm2  # ty:ignore[unresolved-import]
+import iterm2  # ty:ignore[import-not-found]
 
 DARK_THEME_NAME = "Multiplex Dark"
 LIGHT_THEME_NAME = "Multiplex Light"

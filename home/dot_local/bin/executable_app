@@ -297,7 +297,7 @@ class Kitty(App):
         application_directory = Path.home() / ".local/share/applications"
         application_directory.mkdir(parents=True, exist_ok=True)
         install_share_directory = self.install_directory / "share"
-        for desktop_file_name in {"kitty.desktop", "kitty-open.desktop"}:
+        for desktop_file_name in ("kitty.desktop", "kitty-open.desktop"):
             exec_file = self.install_directory / "bin/kitty"
             icon_file = install_share_directory / "icons/hicolor/256x256/apps/kitty.png"
             (application_directory / desktop_file_name).write_text(

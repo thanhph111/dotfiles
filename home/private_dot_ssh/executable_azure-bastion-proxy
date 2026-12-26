@@ -100,9 +100,8 @@ def parse_args(program: str, argv: list[str]) -> tuple[str, str, str, str, int]:
     bastion_rg, bastion_name, target_vm, port_text = positional
 
     # Reject option-like or unexpected values before passing them to Azure CLI.
-    if subscription:
-        if subscription.startswith("-") or not RESOURCE_NAME_RE.match(subscription):
-            die(program, "invalid subscription")
+    if subscription and (subscription.startswith("-") or not RESOURCE_NAME_RE.match(subscription)):
+        die(program, "invalid subscription")
     if bastion_rg.startswith("-") or not RESOURCE_NAME_RE.match(bastion_rg):
         die(program, "invalid Bastion resource group")
     if bastion_name.startswith("-") or not SIMPLE_NAME_RE.match(bastion_name):
@@ -313,7 +312,7 @@ def start_tunnel(
     buffered_stdin: bytearray,
 ) -> tuple[subprocess.Popen[bytes], IO[bytes], bool, bool]:
     # An unlinked temporary file captures startup errors without leaking temp dirs on SIGKILL.
-    tunnel_log = tempfile.TemporaryFile(mode="w+b")
+    tunnel_log = tempfile.TemporaryFile(mode="w+b")  # noqa: SIM115
     cmd = [az_bin, "network", "bastion", "tunnel"]
     if subscription:
         cmd.extend(["--subscription", subscription])
