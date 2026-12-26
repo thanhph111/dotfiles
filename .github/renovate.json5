@@ -10,11 +10,21 @@
     "labels": [
         "dependencies"
     ],
+    "timezone": "Asia/Ho_Chi_Minh",
+    "schedule": [
+        "before 6am on sunday"
+    ],
     "minimumReleaseAge": "7 days",
     "internalChecksFilter": "strict",
-    "prConcurrentLimit": 2,
+    "prConcurrentLimit": 5,
+    "platformAutomerge": true,
+    "automergeStrategy": "squash",
     "major": {
-        "dependencyDashboardApproval": true
+        "dependencyDashboardApproval": true,
+        "addLabels": [
+            "major"
+        ],
+        "automerge": false
     },
     "pre-commit": {
         "enabled": true
@@ -28,6 +38,77 @@
     },
     "packageRules": [
         {
+            "description": "Auto-merge routine non-major updates once required Checks pass",
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin",
+                "pinDigest",
+                "digest",
+                "lockFileMaintenance"
+            ],
+            "automerge": true
+        },
+        {
+            "description": "Skip noisy BuildKit Dockerfile syntax digest churn",
+            "matchManagers": [
+                "dockerfile"
+            ],
+            "matchPackageNames": [
+                "docker/dockerfile"
+            ],
+            "enabled": false
+        },
+        {
+            "description": "Group non-major GitHub Actions workflow pins for owner review",
+            "matchManagers": [
+                "github-actions"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin",
+                "pinDigest",
+                "digest"
+            ],
+            "groupName": "github actions",
+            "automerge": false
+        },
+        {
+            "description": "Group non-major Dockerfile base image updates for owner review",
+            "matchManagers": [
+                "dockerfile"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin",
+                "pinDigest",
+                "digest"
+            ],
+            "groupName": "docker base images",
+            "automerge": false
+        },
+        {
+            "description": "Group non-major dprint plugin and prek hook updates together",
+            "matchFileNames": [
+                "dprint.jsonc",
+                ".dprint.jsonc",
+                "**/dprint.jsonc",
+                "prek.toml",
+                "**/prek.toml",
+                ".pre-commit-config.yaml"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin",
+                "pinDigest",
+                "digest"
+            ],
+            "groupName": "dprint and prek hooks"
+        },
+        {
             "description": "Raise k3s one minor version at a time, after checking that Flux supports it, as the k3s guide says",
             "matchDepNames": [
                 "k3s-io/k3s"
@@ -36,7 +117,8 @@
                 "minor",
                 "major"
             ],
-            "dependencyDashboardApproval": true
+            "dependencyDashboardApproval": true,
+            "automerge": false
         },
         {
             // Weekly lockfile refreshes carry no single releaseTimestamp in Renovate;
@@ -70,6 +152,14 @@
             "description": "Move the tools that check a repository together",
             "matchManagers": [
                 "mise"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin",
+                "pinDigest",
+                "digest",
+                "lockFileMaintenance"
             ],
             "groupName": "project check tools"
         }
