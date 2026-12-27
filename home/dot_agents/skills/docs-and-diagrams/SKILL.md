@@ -38,3 +38,12 @@ Choose diagram format by topology, and draw a diagram only when it communicates 
 - **Mermaid:** Use Mermaid for linear flows, short vertical loops, or small 2–3 branch trees (at most 8 nodes, 10 edges, and no cross-subgraph webs). Keep flowcharts legible across light and dark themes: default to `flowchart TB` (reserve `LR` for at most three short single-line nodes), use compact linear routing, replace long or multi-line `{...}` diamonds with rounded gate nodes, and pair every light fill with explicit dark text (`color:#111827`) and a neutral mid-gray edge stroke (`#6b7280`).
 - **Conceptual bespoke SVG:** Use a bespoke SVG for multi-lane or cross-boundary maps: opaque light card sized for phone legibility, sparse horizontal labels, one owner per diagram, one semantic palette per set, and zero hostnames, OS versions, concrete repository rosters, or live status colors.
 - **Markdown tables:** Use Markdown tables for inventories owned by code or manifests.
+
+## Cross-repository links and locators
+
+Keep links clickable across GitHub, mobile, headless workstations, and local editors without embedding machine folder layouts (`~/Documents/Projects/...`, `/Users/...`, or multi-level `../` paths escaping the repository root):
+
+- **Same repository:** Use relative Markdown links (`docs/operations.md#section`).
+- **Another hosted repository (GitHub or Bitbucket):** Use real HTTPS Markdown links (`https://github.com/<owner>/<repo>/blob/main/<path>#<anchor>`, pinning `<sha>` when a citation must outlive refactors). Public or future-public repositories keep references to private stores as plain logical names rather than leaking private internal paths.
+- **Local-only repository with no remote:** Use inline code `` `repo:<owner>/<name>[/<path>]` ``.
+- **OneDrive Personal:** Use inline code `` `od:<relPath>` ``.

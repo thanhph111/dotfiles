@@ -31,7 +31,7 @@ The two language server plugins only connect Claude to a program that must be th
 
 Configure Model Context Protocol (MCP) connections in each agent on each machine. Keep their endpoints, credentials, and enabled state out of `home/.agent-config`.
 
-- Codex stores personal connections in `~/.codex/config.toml`. A project can declare its connections in `.codex/config.toml`. See [Codex MCP configuration](https://developers.openai.com/codex/mcp).
+- Codex stores personal connections in `~/.codex/config.toml`. A project can declare its connections in `.codex/config.toml`. See [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 - Claude Code stores user-wide and private project connections in `~/.claude.json`, which this repo ignores. Shared project connections belong in the project's `.mcp.json`. See [Claude Code MCP scopes](https://code.claude.com/docs/en/mcp#mcp-installation-scopes).
 
 Use user scope for a personal connection you want across projects. Claude Code's default scope limits a connection to the current project. Plugins manage the servers they provide.
