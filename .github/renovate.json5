@@ -1,6 +1,5 @@
 // dotfiles is public, and Renovate does not let a public repository read a
-// preset from a private one. So this config repeats the default preset in
-// thanhph111/infrastructure, foundation/github/renovate/default.json5,
+// preset from a private one. So this config repeats the account default preset
 // and adds dotfiles' own managers and rules. Change both together.
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
@@ -25,21 +24,24 @@
         "addLabels": [
             "major"
         ],
-        "automerge": false
+        "automerge": false,
+        "reviewers": [
+            "thanhph111"
+        ]
     },
     "pre-commit": {
         "enabled": true
     },
     "mise": {
-        // Grouped mise updates ("project check tools") already refresh mise.lock;
-        // disabling separate lockFileMaintenance avoids duplicate PRs.
+        // Grouped mise updates already refresh mise.lock; disabling separate
+        // lockFileMaintenance avoids duplicate PRs.
         "lockFileMaintenance": {
             "enabled": false
         }
     },
     "packageRules": [
         {
-            "description": "Auto-merge routine non-major updates once required Checks pass",
+            "description": "Group and auto-merge all weekly non-major updates once required Checks pass",
             "matchUpdateTypes": [
                 "minor",
                 "patch",
@@ -48,6 +50,7 @@
                 "digest",
                 "lockFileMaintenance"
             ],
+            "groupName": "weekly non-major dependencies",
             "automerge": true
         },
         {
@@ -59,55 +62,6 @@
                 "docker/dockerfile"
             ],
             "enabled": false
-        },
-        {
-            "description": "Group non-major GitHub Actions workflow pins for owner review",
-            "matchManagers": [
-                "github-actions"
-            ],
-            "matchUpdateTypes": [
-                "minor",
-                "patch",
-                "pin",
-                "pinDigest",
-                "digest"
-            ],
-            "groupName": "github actions",
-            "automerge": false
-        },
-        {
-            "description": "Group non-major Dockerfile base image updates for owner review",
-            "matchManagers": [
-                "dockerfile"
-            ],
-            "matchUpdateTypes": [
-                "minor",
-                "patch",
-                "pin",
-                "pinDigest",
-                "digest"
-            ],
-            "groupName": "docker base images",
-            "automerge": false
-        },
-        {
-            "description": "Group non-major dprint plugin and prek hook updates together",
-            "matchFileNames": [
-                "dprint.jsonc",
-                ".dprint.jsonc",
-                "**/dprint.jsonc",
-                "prek.toml",
-                "**/prek.toml",
-                ".pre-commit-config.yaml"
-            ],
-            "matchUpdateTypes": [
-                "minor",
-                "patch",
-                "pin",
-                "pinDigest",
-                "digest"
-            ],
-            "groupName": "dprint and prek hooks"
         },
         {
             "description": "Raise k3s one minor version at a time, after checking that Flux supports it, as the k3s guide says",
@@ -134,10 +88,9 @@
         {
             // Upstream Renovate issues renovatebot/renovate#39064, #38572, and #38656:
             // OCI registries outside Docker Hub often lack release timestamps in Renovate's
-            // docker datasource. Inherit the 7-day minimumReleaseAge when a timestamp exists,
-            // proceed when it is missing instead of holding forever, and disable automerge
-            // so untimestamped updates require review.
-            "description": "Handle non-Docker-Hub OCI images without release timestamps while disabling automerge",
+            // docker datasource. Inherit the 7-day minimumReleaseAge when a timestamp exists
+            // and proceed when it is missing instead of stalling indefinitely.
+            "description": "Preserve minimumReleaseAge on registries with sparse timestamps",
             "matchDatasources": [
                 "docker"
             ],
@@ -146,23 +99,14 @@
                 "/^quay\\.io\\//",
                 "/^registry\\.k8s\\.io\\//"
             ],
-            "minimumReleaseAgeBehaviour": "timestamp-optional",
-            "automerge": false
+            "minimumReleaseAgeBehaviour": "timestamp-optional"
         },
         {
-            "description": "Move the tools that check a repository together",
-            "matchManagers": [
-                "mise"
-            ],
+            "description": "Keep major updates behind owner review",
             "matchUpdateTypes": [
-                "minor",
-                "patch",
-                "pin",
-                "pinDigest",
-                "digest",
-                "lockFileMaintenance"
+                "major"
             ],
-            "groupName": "project check tools"
+            "automerge": false
         }
     ],
     "customManagers": [
