@@ -39,6 +39,7 @@ yq = "4.55.1"
 "apt:openssh-client" = "latest"
 "apt:pkg-config" = "latest"
 "apt:python3" = "latest"
+"apt:rsync" = "latest"
 "apt:zsh" = "latest"
 
 [bootstrap.directories]
