@@ -2,4 +2,4 @@
 vault = "Private"
 
 [[ssh-keys]]
-vault = "Strongtie"
+vault = "Work"

@@ -71,3 +71,9 @@
 !.config
 !.local
 {{ end }}
+
+{{/* 1Password SSH agent config is macOS-only in this setup. */}}
+{{ if ne .chezmoi.os "darwin" }}
+.config/1Password
+.config/1Password/**
+{{ end }}
