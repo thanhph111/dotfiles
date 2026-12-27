@@ -11,10 +11,11 @@
     ],
     "timezone": "Asia/Ho_Chi_Minh",
     "schedule": [
-        "before 6am on sunday"
+        "before 6am on the first day of the month"
     ],
     "minimumReleaseAge": "7 days",
     "internalChecksFilter": "strict",
+    "rebaseWhen": "conflicted",
     "prConcurrentLimit": 5,
     "platformAutomerge": true,
     "automergeStrategy": "squash",
@@ -41,7 +42,7 @@
     },
     "packageRules": [
         {
-            "description": "Group and auto-merge all weekly non-major updates once required Checks pass",
+            "description": "Group and auto-merge all monthly non-major updates once required Checks pass",
             "matchUpdateTypes": [
                 "minor",
                 "patch",
@@ -50,7 +51,7 @@
                 "digest",
                 "lockFileMaintenance"
             ],
-            "groupName": "weekly non-major dependencies",
+            "groupName": "monthly non-major dependencies",
             "automerge": true
         },
         {
