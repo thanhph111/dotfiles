@@ -59,6 +59,8 @@ jobs:
 
       - name: Install project tools
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: '2026.12.14'
 
       - name: Install Python dependencies
         run: uv sync --frozen

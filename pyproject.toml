@@ -12,6 +12,9 @@ dev = [
     "ty",
 ]
 
+[tool.uv]
+exclude-newer = "7 days"
+
 [tool.ruff]
 extend-exclude = []
 fix = true

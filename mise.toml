@@ -1,3 +1,10 @@
+min_version = "2026.7.0"
+
+[settings]
+locked = true
+lockfile = true
+minimum_release_age = "7d"
+
 [tools]
 dprint = "latest"
 gitleaks = "latest"

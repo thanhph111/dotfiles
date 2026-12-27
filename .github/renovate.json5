@@ -33,6 +33,11 @@
     "pre-commit": {
         "enabled": true
     },
+    "lockFileMaintenance": {
+        "schedule": [
+            "before 6am on the first day of the month"
+        ]
+    },
     "mise": {
         // Grouped mise updates already refresh mise.lock; disabling separate
         // lockFileMaintenance avoids duplicate PRs.
@@ -77,10 +82,10 @@
             "automerge": false
         },
         {
-            // Weekly lockfile refreshes carry no single releaseTimestamp in Renovate;
-            // exempt only lockFileMaintenance (never pinDigest or digest) so weekly
+            // Monthly lockfile refreshes carry no single releaseTimestamp in Renovate;
+            // exempt only lockFileMaintenance (never pinDigest or digest) so monthly
             // lockfile PRs are not held indefinitely under internalChecksFilter: strict.
-            "description": "Allow weekly lockfile maintenance updates that carry no single release timestamp",
+            "description": "Allow monthly lockfile maintenance updates that carry no single release timestamp",
             "matchUpdateTypes": [
                 "lockFileMaintenance"
             ],
