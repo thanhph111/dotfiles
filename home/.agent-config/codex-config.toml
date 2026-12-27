@@ -1,17 +1,18 @@
 # Model choices, reasoning effort, and MCP connections stay local to each machine.
 # Codex uses each machine's own OpenAI login; direct codex-lb routing is retired.
-service_tier = "default"
+project_doc_max_bytes = 65536
+
+[shell_environment_policy]
+ignore_default_excludes = false
 
 [features]
-multi_agent = true
 prevent_idle_sleep = true
-responses_websockets = true
-remote_connections = true
-terminal_resize_reflow = true
-memories = true
-external_migration = true
-goals = true
-js_repl = false
+memories = false
+external_agent_memory_import = false
+
+[memories]
+use_memories = false
+generate_memories = false
 
 [notice]
 hide_rate_limit_model_nudge = true

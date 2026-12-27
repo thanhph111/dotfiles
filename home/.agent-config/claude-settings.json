@@ -1,18 +1,23 @@
 {
     "tui": "fullscreen",
+    "autoMemoryEnabled": false,
+    "includeGitInstructions": false,
     "skipWorkflowUsageWarning": true,
     "remoteControlAtStartup": false,
     "inputNeededNotifEnabled": true,
     "agentPushNotifEnabled": true,
-    "attribution": {
-        "commit": "",
-        "pr": "",
-        "sessionUrl": false
-    },
+    "attribution": false,
     "enabledPlugins": {
         "commit-commands@claude-plugins-official": true,
         "pyright-lsp@claude-plugins-official": true,
         "rust-analyzer-lsp@claude-plugins-official": true,
         "frontend-design@claude-plugins-official": true
+    },
+    "pluginConfigs": {
+        "cc-plugin-agents-md@builtin": {
+            "options": {
+                "instructionFiles": "claude-md-and-agents-md"
+            }
+        }
     }
 }

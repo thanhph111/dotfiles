@@ -5,7 +5,7 @@ agents:
   codex:
     config:
       approval_policy: on-request
-      approvals_reviewer: guardian_subagent
+      approvals_reviewer: auto_review
       sandbox_mode: workspace-write
 
   # Skills copied from upstream live under home/dot_agents/skills/. This records the

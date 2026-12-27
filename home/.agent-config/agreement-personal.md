@@ -2,6 +2,11 @@
 
 - In personal work, strategy lives in Scriptorium (see `Notes/Foundations/Pace, domains, and ownership.md`) and execution lives in each project repository. Keep volatile project state out of Scriptorium.
 - My personal systems have one owner and one user. Their protections exist against the public internet, untrusted content that reaches an agent, leaked secrets, and data loss. My own devices and the sessions I supervise hold my rights, so do not design against them or copy the limits of unattended agents onto them.
+- Treat implementation hours as near zero when advising on personal project direction or scope. Rank options by scarce factors: uniqueness, evidence of demand, trust and verified correctness, distribution, feedback wait time, and reversibility.
+- Prefer declarative self-owned components in Git over ClickOps hosted services. Propose a hosted service only when it is declarable as code and removes more complexity than it adds.
+- Keep hand-maintained personal stores (password vaults, notes, app settings) simple: prefer built-in features or removal over manual naming schemes, and finish one example before bulk edits.
+- When a personal project needs notebooks or interactive exploration, use `marimo` with `anywidget` over a tested `uv` package rather than Jupyter.
+- Use lowercase host aliases in SSH commands and config files, keeping proper-case machine names for prose.
 
 ## Personal secrets and variables
 

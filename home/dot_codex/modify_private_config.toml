@@ -7,7 +7,8 @@ Codex and the desktop app keep their own state in this file: project trust,
 plugin toggles, marketplaces, notices, skill toggles. Replacing the whole
 file would drop that state on every apply. This template reads the current
 file, overwrites only the managed keys, strips retired codex-lb provider
-entries, and writes everything else back unchanged.
+entries and removed or deprecated feature flags, and writes everything else
+back unchanged.
 
 When every managed key already holds its value and no retired codex-lb
 entries or comments remain, the current file is returned byte for byte, so
@@ -19,6 +20,12 @@ Model choices, reasoning effort, and MCP connections stay local to Codex.
 {{- $current := dict -}}
 {{- if .chezmoi.stdin -}}{{- $current = .chezmoi.stdin | fromToml -}}{{- end -}}
 {{- $merged := mergeOverwrite (deepCopy $current) (include ".agent-config/codex-config.toml" | fromToml) (deepCopy .agents.codex.config) -}}
+{{- range (list "external_migration" "responses_websockets" "terminal_resize_reflow" "js_repl" "remote_connections" "multi_agent" "goals") -}}
+{{-     $merged = deleteValueAtPath (printf "features.%s" .) $merged -}}
+{{- end -}}
+{{- if eq (get $merged "service_tier" | default "") "default" -}}
+{{-     $merged = deleteValueAtPath "service_tier" $merged -}}
+{{- end -}}
 {{- $merged = deleteValueAtPath "model_providers.codex-lb" $merged -}}
 {{- if and (hasKey $merged "model_providers") (kindIs "map" $merged.model_providers) (eq (len $merged.model_providers) 0) -}}
 {{-     $merged = deleteValueAtPath "model_providers" $merged -}}

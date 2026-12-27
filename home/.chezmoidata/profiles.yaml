@@ -177,6 +177,8 @@ profiles:
                 - darwin-personal
 
     darwin-work:
+      defaults:
+        personal: false
       features:
         darwin:
           install:

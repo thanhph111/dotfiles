@@ -87,9 +87,11 @@ chezmoi diff ~/.codex/config.toml ~/.claude/settings.json
 chezmoi apply
 ```
 
-The working agreement lives in the `agreement*.md` files in `home/.agent-config`. Keep the result under 200 lines: every agent loads it into every session, and shorter files are followed more reliably.
+The working agreement lives in the `agreement*.md` files in `home/.agent-config`. Keep the rendered result under 200 lines and under 20 KB across every target (including machine tails): every agent loads it into every session, and shorter files are followed more reliably.
 
-The agreement is written to outlast model releases, so it describes how you want to work and stays silent about any one model's habits. Rules that exist only to counter a model's quirk belong in settings, where a version bump can change them without touching the text: `outputStyle` for Claude Code, `model_verbosity` and `personality` for Codex, both in `home/.agent-config`. Revisit the agreement when an agent keeps doing something you dislike across models, not when a vendor publishes a new prompting guide.
+Vendor auto-memory is disabled in both `claude-settings.json` (`autoMemoryEnabled: false`, paired with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in shell and `systemd` environment files) and `codex-config.toml` (`memories = false`, `external_agent_memory_import = false`, and `[memories]`). Durable lessons belong in the owning Git repository or knowledge vault, while temporary multi-session state lives in the repo's ignored `tmp/HANDOFF.md`. `claude-settings.json` sets `cc-plugin-agents-md@builtin` to `claude-md-and-agents-md` so a repository's `CLAUDE.local.md` never hides `AGENTS.md`, and sets `includeGitInstructions: false` so Claude Code's built-in Git prompt does not compete with the agreement's commit and PR rules. `codex-config.toml` raises `project_doc_max_bytes` to `65536` and sets `[shell_environment_policy] ignore_default_excludes = false` so default secret environment variable filters apply. Documentation architecture and diagram rules live on demand in the `docs-and-diagrams` skill instead of the always-loaded agreement.
+
+The agreement is written to outlast model releases, so it describes how you want to work and stays silent about any one model's habits. Rules that exist only to counter a model's quirk belong in settings, where a version bump can change them without touching the text: `outputStyle` for Claude Code and `model_verbosity` for Codex, both in `home/.agent-config`. Revisit the agreement when an agent keeps doing something you dislike across models, not when a vendor publishes a new prompting guide.
 
 ## Add and update shared skills
 
