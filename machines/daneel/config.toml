@@ -76,11 +76,14 @@ yq = "4.55.1"
 "~/.config/ripgrep/config" = { source = "../../home/dot_config/ripgrep/config", mode = "copy" }
 "~/.local/bin/agy" = { source = "agents/agy", mode = "copy", permissions = "0755" }
 "~/.local/bin/homelab" = { source = "../../home/dot_local/bin/executable_homelab", mode = "copy", permissions = "0755" }
+"~/.local/bin/pull-projects" = { source = "git/pull-projects", mode = "copy", permissions = "0755" }
 
 "~/.config/systemd/user/antigravity-cli-daemon.service" = { source = "systemd/antigravity-cli-daemon.service", mode = "copy" }
 "~/.config/systemd/user/claude-remote-control.service" = { source = "systemd/claude-remote-control.service", mode = "copy" }
 "~/.config/systemd/user/claude-remote-control@.service" = { source = "systemd/claude-remote-control@.service", mode = "copy" }
 "~/.config/systemd/user/codex-remote-control.service" = { source = "systemd/codex-remote-control.service", mode = "copy" }
+"~/.config/systemd/user/pull-projects.service" = { source = "systemd/pull-projects.service", mode = "copy" }
+"~/.config/systemd/user/pull-projects.timer" = { source = "systemd/pull-projects.timer", mode = "copy" }
 "~/.config/systemd/user/usage-warmup@.timer" = { source = "systemd/usage-warmup@.timer", mode = "copy" }
 "~/.config/systemd/user/usage-warmup@antigravity.service" = { source = "systemd/usage-warmup@antigravity.service", mode = "copy" }
 "~/.config/systemd/user/usage-warmup@claude.service" = { source = "systemd/usage-warmup@claude.service", mode = "copy" }
@@ -116,7 +119,7 @@ run = '''
 systemctl --user daemon-reload
 systemctl --user enable --now --no-block \
     codex-remote-control.service antigravity-cli-daemon.service claude-remote-control.service \
-    usage-warmup@antigravity.timer usage-warmup@claude.timer usage-warmup@codex.timer
+    pull-projects.timer usage-warmup@antigravity.timer usage-warmup@claude.timer usage-warmup@codex.timer
 '''
 
 [tasks.restart-agents]

@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull every project and apply this machine's declaration
+
+[Service]
+Type=oneshot
+# Without a limit, one connection that hangs would stop every later run too. An
+# apply that installs new versions needs some of this time.
+TimeoutStartSec=30min
+SyslogIdentifier=%N
+ExecStart=%h/.local/bin/pull-projects

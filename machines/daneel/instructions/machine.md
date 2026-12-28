@@ -1,6 +1,7 @@
 ## This machine
 
 - This machine is declared in `~/Documents/Projects/Personal/dotfiles/machines/daneel`. To change a tool, an agent version, a setting, or a service permanently, edit it there and run `mise -C ~ bootstrap --yes`. That applies this checkout only, so a change made in a worktree has to be merged into it first. Never use an agent's own updater. The steps for each kind of change are in `~/Documents/Projects/Personal/dotfiles/docs/guides/agent-vm.md`.
+- A timer fetches every project in `~/Documents/Projects` every ten minutes and fast-forwards the branch that is checked out, so files can change between two of your turns. It leaves a project alone when its branch has diverged or when a file you are editing would be overwritten. For the dotfiles repo it also applies what it pulled, and it waits while that checkout has uncommitted changes, so commit or discard them when you finish.
 - For a one-off need, use `sudo apt install` or `mise x <tool>@<version>`. Those disappear when the machine is rebuilt.
 - Applying does not restart agents. Use `mise run restart-agents`, and never restart the agent you are running in with `systemctl`.
 - In a project of mine that was just cloned, run `mise trust` and `mise install` first. If its mise settings have an `[env]` section, for example, every mise tool such as `rg` or `node` fails there until you do.

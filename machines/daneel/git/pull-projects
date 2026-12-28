@@ -1,0 +1,69 @@
+#!/bin/bash
+# Bring every project on this machine up to its remote, and apply this machine's
+# declaration when that brought new commits to it. pull-projects.timer runs this.
+#
+# It only ever fast-forwards. Git itself refuses that when the branch has diverged
+# or when it would overwrite uncommitted work, so an agent in the middle of
+# something keeps its files. It exits with an error only when a fetch or the apply
+# failed, because a project that has to wait is normal.
+set -u
+
+pull() {
+    local name=${1#"$HOME/Documents/Projects/"} before output
+    git -C "$1" fetch --quiet || {
+        echo "$name: fetch failed" >&2
+        return 1
+    }
+    # A detached HEAD, a rebase in progress, and a branch without a remote one
+    # have nothing to follow.
+    git -C "$1" rev-parse --verify --quiet '@{upstream}' >/dev/null || return 0
+
+    before=$(git -C "$1" rev-parse --short HEAD)
+    if output=$(git -C "$1" -c advice.diverging=false merge --ff-only --quiet '@{upstream}' 2>&1); then
+        [ "$before" = "$(git -C "$1" rev-parse --short HEAD)" ] ||
+            echo "$name: $before..$(git -C "$1" rev-parse --short HEAD)"
+    else
+        echo "$name: left as it is: ${output%%$'\n'*}"
+    fi
+}
+
+main() {
+    local declaration project before failed=0
+    declaration=$(git -C ~/.config/mise/ rev-parse --show-toplevel) || exit 1
+    # This file says that the declaration has commits that are not applied yet. It
+    # stays until an apply succeeds, so a failed one is tried again.
+    local pending=~/.local/state/pull-projects/apply-pending
+
+    for project in ~/Documents/Projects/*/*; do
+        [ -e "$project/.git" ] || continue
+        [ "$project" != "$declaration" ] || continue
+        pull "$project" || failed=1
+    done
+
+    # ~/.config/mise links into this checkout, so new commits take effect at once: a
+    # tool whose new version is not installed yet stops working. Pulling and
+    # applying therefore go together, and both wait for uncommitted edits, because
+    # applying would put half-finished ones on the machine.
+    if [ -n "$(git -C "$declaration" status --porcelain)" ]; then
+        echo "The declaration has uncommitted changes, so it is not pulled or applied."
+        exit "$failed"
+    fi
+    before=$(git -C "$declaration" rev-parse HEAD)
+    pull "$declaration" || failed=1
+    if [ "$before" != "$(git -C "$declaration" rev-parse HEAD)" ]; then
+        mkdir -p "${pending%/*}"
+        touch "$pending"
+    fi
+    if [ -e "$pending" ]; then
+        if mise -C ~ bootstrap --yes; then
+            rm "$pending"
+        else
+            failed=1
+        fi
+    fi
+    exit "$failed"
+}
+
+# Bash reads a script as it runs, and the apply can replace this file. As a function
+# it is read in full first.
+main

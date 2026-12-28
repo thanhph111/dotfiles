@@ -29,6 +29,8 @@ mise -C ~ bootstrap status --missing
 
 Commit a change that should last. The machine's key can push to this repo after step 2 of the first run.
 
+A change that you push from another computer needs none of this. The machine [pulls and applies it](#keep-projects-up-to-date) within ten minutes.
+
 ## First run
 
 The machine must already have what its host provides: your user with passwordless `sudo`, an SSH server, swap, lingering turned on for your user, `git`, and the `mise` program in `/usr/local/bin`. Lingering means that systemd starts your services at boot without a login.
@@ -126,6 +128,8 @@ mise run homelab init --entry guest
 
 The guest entry is read-only and needs no login. The command writes a settings file with the path of the checkout and the name of the environment.
 
+From then on, the machine [keeps the clone up to date](#keep-projects-up-to-date).
+
 #### Give a project its own entry
 
 A project can also have its own entry in the Claude app. Sessions there start in the project's folder, load the project's own Claude settings, and get a worktree each, so several can change files at once. Sessions in the `~/Documents/Projects` entry have no worktrees and share the files.
@@ -165,6 +169,29 @@ A service that fails tries again every 30 seconds and never gives up, so it reco
 When the machine runs out of memory, the kernel kills one process, usually a large build. The service and its other sessions keep running.
 
 Do not run `codex remote-control start`, `agy remote-control start`, or `agy remote-control stop`. Each of them manages a server of its own outside this declaration. If someone did, apply again and restart the agents.
+
+## Keep projects up to date
+
+Every ten minutes, a timer runs [`pull-projects`](../../machines/daneel/git/pull-projects). It fetches every Git repository in `~/Documents/Projects/Personal` and `~/Documents/Projects/Work`, and fast-forwards the branch that is checked out, which means it only adds the remote's new commits on top. The first apply turns the timer on. It finds the projects by looking in those folders, so a new clone needs no setup and no project is named in this public repo.
+
+It never merges, rebases, or overwrites. A project stays as it is, and the journal says why, when its branch has diverged from the remote or when the new commits touch a file with uncommitted changes. A branch that has no remote one is only fetched.
+
+This repo is the exception, because its checkout is also the machine's live configuration. When new commits arrive, the script applies them too, and it tries again at every run until an apply succeeds. While the checkout has uncommitted changes, it does neither. Applying does not restart the agents, so a new agent version still needs [a restart](#restart-the-agents).
+
+Pull now instead of waiting, and see what the last runs did:
+
+```bash
+systemctl --user start pull-projects.service
+journalctl --user --identifier=pull-projects --lines=50
+```
+
+The service fails only when a fetch or the apply failed. To pause it, for example while you test an older version of this repo, stop the timer. It comes back at the next apply or reboot:
+
+```bash
+systemctl --user stop pull-projects.timer
+```
+
+A folder without a Git remote cannot be pulled. The computer that owns it has to send it here.
 
 ## Start the usage windows before work
 
