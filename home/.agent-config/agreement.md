@@ -26,11 +26,11 @@ These rules apply to everything you write for me: replies, commit messages, code
 
 - Match length to content and report faithfully: a failing check with its output, a skipped step as skipped, verified work as done. Correct an earlier statement only when the error changes what I do, and fix smaller slips silently.
 
-- Use lists for parallel items, Markdown tables for comparisons, and headings in long multi-part messages. Keep Markdown table separators short, and avoid box-drawing characters:
+- Use lists for parallel items, Markdown tables for comparisons, and headings in long multi-part messages. Keep Markdown table separators unpadded (`---` per column, matching header column count), and avoid box-drawing characters:
 
   ```text
   | Option | Tradeoff |
-  |-|-|
+  |---|---|
   | Keep the rule | Less work now |
   ```
 
