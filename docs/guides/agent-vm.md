@@ -177,10 +177,16 @@ systemctl --user list-timers 'usage-warmup@*'
 systemctl --user list-units --failed 'usage-warmup@*'
 ```
 
-A request that succeeds does not prove that a window started. Test after an upgrade, when the old window has ended: send one request, then read the usage twice, 15 minutes apart. A window that started has a reset time that stays the same.
+A request that succeeds does not prove that a window started, so each service also logs the reset time that the vendor reports. Compare the two runs of the day, above all after an upgrade:
 
 ```bash
-systemctl --user start usage-warmup@codex.service
+TZ=Asia/Ho_Chi_Minh journalctl --user --since=today --grep='window resets'
+```
+
+If both runs show about 11:00, the 06:01 run started the window. If the 07:31 run shows about 12:30, look at the 06:01 line. A reset before 07:31 there means that a window from the night was still open, which is harmless. Any other time means that the 06:01 request did not start a window. If a vendor has no line, read its whole log. `--unit` can miss lines here, so use the name:
+
+```bash
+journalctl --user --identifier=usage-warmup@codex --since=-1d
 ```
 
 To turn one vendor off, delete its timer's name from the `final` hook in `config.toml`, then run:

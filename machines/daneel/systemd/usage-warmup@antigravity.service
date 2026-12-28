@@ -6,8 +6,13 @@ Type=oneshot
 # An empty folder, so the request carries no project files.
 WorkingDirectory=%t
 TimeoutStartSec=3min
+# The journal can miss which unit a line came from when its process ends at once, so
+# `--unit` does not find every line. This name is always there.
+SyslogIdentifier=%N
 # Claude and GPT models have a window of their own, which this does not start.
 # agy saves every run as a conversation, which the app then lists, and it has no
 # option against that. So the last command deletes the one that this run made. If
 # the request fails, `pipefail` makes the service fail too.
 ExecStart=/bin/bash -o pipefail -c 'agy -p "Reply OK" --model gemini-4-hydrogen-low --sandbox --disable-slash-commands --output-format json | jq -r .conversation_id | xargs agy conversations clean --yes'
+ExecStartPost=/bin/bash -o pipefail -c "agy usage --json \
+    | TZ=Asia/Ho_Chi_Minh jq -er '.command.data.groups[].buckets[] | select(.id == \"gemini-5h\").reset_time | fromdate | strflocaltime(\"Window resets at %%H:%%M\")'"
