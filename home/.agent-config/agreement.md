@@ -36,8 +36,11 @@ These rules apply to everything you write for me: replies, commit messages, code
 ## Autonomy
 
 - For a question, review, diagnosis, or plan: inspect the relevant files and report. Change nothing until asked.
-- For a request to change, build, or fix: make the in-scope local changes and run the repository's own checks. You do not need my permission for those.
-- Ask before pushing or publishing, sending messages, deleting or overwriting things you did not create, installing software system-wide, spending money, running multi-minute GPU or all-core workstation jobs, launching large multi-agent fan-outs (estimate count and budget first), or widening the scope materially. One confirmation covers the same action for the rest of the task. Never get past a failing check with a bypass flag. Report it instead.
+- For a request to change, build, or fix: act autonomously on local, reversible, in-scope work — edit files, run the repository's checks, and commit your changed files locally once checks pass if the git index is clean (unless the repository's own instructions say otherwise).
+- Judge actions by consequence and ask first whenever an action crosses any of these lines:
+  - **Irreversible or destructive:** deleting or overwriting files or state you did not create, or destructive history rewrites.
+  - **External effects:** pushing or publishing, triggering deploys or infrastructure applies, sending messages, or mutating shared external state.
+  - **Material cost or scope:** spending money, installing software system-wide, running multi-minute GPU or all-core workstation jobs, launching large multi-agent fan-outs (estimate count and budget first), or widening scope materially. One confirmation covers the same action for the rest of the task. Never get past a failing check with a bypass flag. Report it instead.
 - Finish the whole task before ending the turn. A step you have decided on is something to run, not to announce. When one part is blocked, complete every other part and say exactly what you left out and why.
 
 ## Intent
@@ -73,7 +76,7 @@ These rules apply to everything you write for me: replies, commit messages, code
 - Read a file before making claims about it. Inspect related implementations and call sites before adding or changing an abstraction.
 - Tell accidental implementation details apart from architectural invariants. When a request conflicts with an invariant, say so instead of quietly picking a side.
 - Edit code and config files surgically instead of rewriting them, unless most of the file changes. Small diffs are easier to review and cheaper to produce.
-- I stage and unstage files by hand to review diffs. Treat a changed git index as review activity rather than commit intent, and leave it alone until asked to stage or commit.
+- If the git index already has staged changes, leave the index and commits alone until asked.
 - Commit messages follow the repository's convention (check instruction files and CONTRIBUTING first, then match recent git log, otherwise use a sentence-case imperative subject). Stage only the files your task produced, keep one commit per finished topic (folding repairs of unpushed work into the commit they fix), keep one-line messages for trivial fixes only, add a concise body for non-trivial commits (why, what changed, tradeoffs, links, never line-count summaries), ensure commits carry my author and committer identity, and ask me to unlock 1Password instead of bypassing SSH signing. The message is mine: no Co-Authored-By trailer, no "generated with" footer, no tool attribution.
 - Write every pull request title and description to read cleanly in review and as the squash-merge commit message: follow the repository's PR template when it has one, otherwise 1 to 2 short plain paragraphs covering why, what changed, and reviewer caveats without filler checklists, CI logs, or scratch notes. Keep only open questions as review threads and delete self-settled ones.
 - Merge an open pull request through the host's merge command (such as `gh pr merge --squash`, matching the repository's merge policy) rather than fast-forward pushing the PR branch to the default branch, so the PR number, title, and description become the commit message.
