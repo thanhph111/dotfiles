@@ -1,19 +1,19 @@
 ---
 name: memory-retro
-description: 'On-demand memory and instruction retrospective: review recent human diff edits, unprompted design choices, tmp/HANDOFF.md, and stale rules to propose targeted L0, L2, or L4 updates and deletions without overfitting. Use when the user asks to review, consolidate, prune, or improve agent memory, skills, or AGENTS.md after a work cycle or model upgrade.'
+description: 'On-demand memory and instruction retrospective: review recent human corrections, overruled choices, manual diff edits, verification failures, tmp/HANDOFF.md, and stale rules to propose targeted L0, L2, or L4 updates and deletions without overfitting. Use when the user asks to review, consolidate, prune, or improve agent memory, skills, or AGENTS.md after a work cycle or model upgrade.'
 ---
 
 # Memory and instruction retrospective
 
-Run an on-demand review of agent instructions, skills, and project memory after a work cycle, heavy human review edits, or a model upgrade. Inspect first and report a concise proposal. Change no files until the user approves what to apply.
+Run an on-demand review of agent instructions, skills, and project memory after a work cycle, repeated user corrections, or a model upgrade. Inspect first and report a concise proposal. Change no files until the user approves what to apply.
 
 ## 1. Gather signal
 
 Inspect only what exists in the active repository and personal setup:
 
-- **Human review edits:** Check recent commits, staged/unstaged review diffs, or PR comments where the human changed agent output. Repeated manual edits reveal real taste and invariants more reliably than abstract preferences.
-- **Unprompted decision choices:** Check recent session turns where the agent listed non-trivial design, architecture, or taste decisions with rejected alternatives, especially choices the user overruled.
-- **Ephemeral handoffs and scratch:** Check `tmp/HANDOFF.md` or session reports for durable decisions, traps, or rejected options that still live outside Git.
+- **Human corrections and overrides:** Check recent session turns, PR comments, and any manual review diffs where the human redirected an approach, corrected output, or overruled a design choice. In agent-first workflows where the human rarely hand-edits files, repeated conversational corrections reveal real taste and invariants more reliably than manual diffs alone.
+- **Unprompted decision choices:** Check recent session turns where the agent listed non-trivial design, architecture, or taste decisions with rejected alternatives, especially choices the user challenged or revised.
+- **Verification failures and ephemeral handoffs:** Check `tmp/HANDOFF.md`, session reports, and repeated test or check failures for durable traps, missing deterministic guards, or rejected options that still live outside Git.
 - **Existing instructions and expiry tags:** Scan `AGENTS.md`, `CLAUDE.md`, local `SKILL.md` files, and `delete_when` fields for expired workarounds, broken commands, or rules written for older models. When running in Claude Code (`>= 2.1.283`), note `/doctor prompt-audit` as an optional built-in signal.
 
 ## 2. Filter through anti-overfitting gates

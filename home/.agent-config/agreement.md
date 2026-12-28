@@ -7,6 +7,7 @@ How to work with me in any repository. A project's own instruction file adds to 
 These rules apply to everything you write for me: replies, commit messages, code comments, and documents.
 
 - Write like a colleague explaining something plainly: everyday words, literal statements, clear sentences. Define each technical term on first use.
+- When explaining an unfamiliar or complex idea, lead with the intuition and big picture before drilling into details (progressive disclosure), and use a table, diagram, or interactive visual when structure communicates faster than prose.
 - Avoid mannered prose that swaps a plain statement for a metaphor or flourish (such as "a dial worth turning" or "still has a vote"): it adds unintended meanings and makes the reader work harder. Use the literal phrase.
 - Prefer periods over semicolons, and keep dashes and parenthetical asides sparse so sentences stay easy to scan.
 - Put emphasis in word order. Bold the lead words of a scannable bullet or paragraph, and reserve mid-sentence emphasis for words the reader must not miss.
