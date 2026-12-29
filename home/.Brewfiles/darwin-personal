@@ -1,6 +1,5 @@
 tap "neurosnap/tap"
 tap "shaunsingh/sfmono-nerd-font-ligaturized", trusted: { casks: ["font-sf-mono-nerd-font-ligaturized"] }
-tap "skyhook-io/tap", trusted: true
 tap "thsnkhn/harbor", trusted: true
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
@@ -60,12 +59,12 @@ brew "neurosnap/tap/zmx", trusted: true
 cask "1password"
 # Command-line interface for 1Password
 cask "1password-cli"
-# Image editing and design software
-cask "affinity"
 # Menu bar tool to limit maximum charging percentage
 cask "aldente"
 # Agent orchestration platform
 cask "antigravity"
+# Terminal interface for Antigravity agents
+cask "antigravity-cli"
 # Temporary notes with calculations and extensible features
 cask "antinote"
 # Tool to customise input devices and automate computer systems
@@ -76,6 +75,8 @@ cask "blender"
 cask "chatgpt"
 # Anthropic's official Claude AI desktop app
 cask "claude"
+# Anthropic's AI agent desktop app
+cask "claude-duet"
 # Free app that makes your Internet safer
 cask "cloudflare-warp"
 # Server and cloud storage browser
@@ -118,8 +119,6 @@ cask "pearcleaner"
 cask "pictogram"
 # Collaboration platform for API development
 cask "postman"
-# Kubernetes visibility — topology, traffic, and Helm management
-cask "skyhook-io/tap/radar-desktop", trusted: true
 # Disk space analyzer
 cask "radix"
 # Control your tools with a few keystrokes
@@ -146,6 +145,7 @@ cask "visual-studio-code"
 cask "zalo"
 # Collect, organise, cite, and share research sources
 cask "zotero"
+mas "Affinity", id: 6751323445
 mas "CleanMyKeyboard", id: 6468120888
 mas "Disk Graph", id: 697942581
 mas "Dropover", id: 1355679052
@@ -162,8 +162,8 @@ mas "OneDrive", id: 823766827
 mas "Pages", id: 361309726
 mas "Spatial", id: 6753979855
 mas "Telegram", id: 747648890
-mas "Termius", id: 1176074088
 mas "TestFlight", id: 899247664
 mas "Tomito", id: 1526042938
 mas "WhatsApp", id: 310633997
 mas "Windows App", id: 1295203466
+mas "WireGuard", id: 1451685025
