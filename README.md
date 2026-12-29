@@ -1,10 +1,10 @@
 # Dotfiles
 
-This repo sets up my machines with [chezmoi](https://www.chezmoi.io/).
+This repo sets up a machine with [chezmoi](https://www.chezmoi.io/).
 
-One machine, an [always-on agent VM](./docs/guides/agent-vm.md), uses [mise](https://mise.jdx.dev/) instead. It has its own declaration in [`machines`](./machines) and shares the agents' files with the others.
+It is archived. My own machines are declared in a private repo, and no machine uses this one. I keep it for a machine that I work on and someone else owns, such as a company laptop. When I get one, I will unarchive this repo and replace its content with the general parts of the private one: shell, editors, terminals, Git, and command line tools. Do not apply it to such a machine as it is, because it sets my personal Git name, email, and signing key on every Mac it does not know.
 
-The chezmoi part manages shell files, app config, package lists, desktop settings, services, and a few system settings across macOS, Linux, and Windows.
+It manages shell files, app config, package lists, desktop settings, services, and a few system settings across macOS, Linux, and Windows.
 
 ## Start here
 

@@ -1,6 +1,6 @@
 # AI tools
 
-This repo manages the hand-written config for Codex (the CLI and the ChatGPT desktop app), Claude Code, and Antigravity / Gemini CLI on every machine. The preferences and the working agreement are plain files in [`home/.agent-config`](../../home/.agent-config). This page describes how chezmoi applies them. The [agent VM](./agent-vm.md) reads the same files through mise and adds its own rules. State, caches, logins, and the allow lists the apps grow on their own stay on each machine.
+This repo manages the hand-written config for Codex (the CLI and the ChatGPT desktop app), Claude Code, and Antigravity / Gemini CLI on every machine. The preferences and the working agreement are plain files in [`home/.agent-config`](../../home/.agent-config). This page describes how chezmoi applies them. State, caches, logins, and the allow lists the apps grow on their own stay on each machine.
 
 ## What is managed
 

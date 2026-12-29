@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal machine setup managed with `chezmoi` across macOS, Linux, and Windows, plus one `mise`-managed agent VM under `machines/`.
+Machine setup managed with `chezmoi` across macOS, Linux, and Windows. No machine uses it today. [README.md](README.md) says what it is kept for.
 
 Entry points: [README.md](README.md), [docs/model.md](docs/model.md) (facts vs features), [docs/guides/ai-tools.md](docs/guides/ai-tools.md), and [docs/guides/checks.md](docs/guides/checks.md).
 

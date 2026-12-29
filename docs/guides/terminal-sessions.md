@@ -99,8 +99,8 @@ systemd-run --user --unit=<job-name> --collect <command>
 
 Follow it, and stop it, through systemd:
 
-```bash
-journalctl --user --unit= <job-name >--follow
+```text
+journalctl --user --unit=<job-name> --follow
 ```
 
 ```bash

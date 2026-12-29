@@ -1,5 +1,0 @@
-{
-    "allowNonWorkspaceAccess": true,
-    "artifactReviewPolicy": "always-proceed",
-    "toolPermission": "always-proceed"
-}

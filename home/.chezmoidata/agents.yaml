@@ -1,7 +1,6 @@
 agents:
-  # Preferences that every machine shares live in home/.agent-config/. These keys
-  # are only for the machines chezmoi manages, where Codex's own reviewer answers
-  # approval requests. On Daneel, Codex runs without approvals or a sandbox.
+  # The other preferences live in home/.agent-config/. With these keys, Codex's own
+  # reviewer answers approval requests.
   codex:
     config:
       approval_policy: on-request

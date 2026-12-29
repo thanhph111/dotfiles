@@ -1,8 +1,0 @@
-[Unit]
-Description=Pull every project every ten minutes
-
-[Timer]
-OnCalendar=*:0/10
-
-[Install]
-WantedBy=timers.target
